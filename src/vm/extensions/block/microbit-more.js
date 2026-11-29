@@ -606,7 +606,9 @@ export class MicrobitMore {
     /**
      * Update data of the analog input.
      * @param {number} pinIndex - index of the pin to get value.
-     * @return {Promise<number>} a Promise that immediately resolves the latest cached analog value.
+     * Reads the pin when BLE is idle and resolves the new value.
+     * Resolves the cached value when BLE is busy, without waiting.
+     * @return {Promise<number>} a Promise that resolves the analog value of the pin.
      */
     readAnalogIn (pinIndex) {
         if (!this.isConnected()) {
@@ -623,7 +625,7 @@ export class MicrobitMore {
         this.bleBusyTimeoutID = window.setTimeout(() => {
             this.bleBusy = false;
         }, 1000);
-        this._ble.read(
+        return this._ble.read(
             MM_SERVICE.ID,
             MM_SERVICE.ANALOG_IN_CH[pinIndex],
             false
@@ -642,8 +644,8 @@ export class MicrobitMore {
                 // Do not clear bleAccessWaiting here. If an output command
                 // arrived during this read, startUpdater must keep yielding
                 // until that command has been retried.
-            });
-        return Promise.resolve(this.analogValue[pinIndex]);
+            })
+            .then(() => this.analogValue[pinIndex]);
     }
 
     /**

@@ -753,20 +753,24 @@ describe('MicrobitMore Connection Logic', () => {
             jest.advanceTimersByTime(microbit.analogInUpdateInterval);
         });
 
-        test('should return cached value immediately and update it in the background', async () => {
+        test('should read the pin and resolve the new value when BLE is idle', async () => {
             microbit.analogValue[0] = 123;
             const value = await microbit.readAnalogIn(0);
 
-            expect(value).toBe(123);
+            expect(value).toBe(512);
+            expect(microbit.analogValue[0]).toBe(512);
             expect(mockBLEInstance.read).toHaveBeenCalledTimes(1);
             expect(mockBLEInstance.read.mock.calls[0][1]).toBe(ANALOG_IN_P0_CH);
-            await Promise.resolve();
-            expect(microbit.analogValue[0]).toBe(512);
+        });
+
+        test('should release BLE after reading', async () => {
+            await microbit.readAnalogIn(0);
+
+            expect(microbit.bleBusy).toBe(false);
         });
 
         test('should keep per-pin timestamps as an array after reading', async () => {
             await microbit.readAnalogIn(1);
-            await Promise.resolve();
 
             expect(Array.isArray(microbit.analogInLastUpdated)).toBe(true);
             expect(microbit.analogInLastUpdated[1]).toBe(Date.now());
@@ -774,7 +778,6 @@ describe('MicrobitMore Connection Logic', () => {
 
         test('should return cached value within the update interval', async () => {
             await microbit.readAnalogIn(0);
-            await Promise.resolve();
             mockBLEInstance.read.mockResolvedValue({message: createMockAnalogData(100)});
 
             const value = await microbit.readAnalogIn(0);
@@ -785,26 +788,45 @@ describe('MicrobitMore Connection Logic', () => {
 
         test('should read again after the update interval has passed', async () => {
             await microbit.readAnalogIn(0);
-            await Promise.resolve();
-            await Promise.resolve();
             mockBLEInstance.read.mockResolvedValue({message: createMockAnalogData(100)});
             jest.advanceTimersByTime(microbit.analogInUpdateInterval);
 
             const value = await microbit.readAnalogIn(0);
 
-            expect(value).toBe(512);
+            expect(value).toBe(100);
             expect(mockBLEInstance.read).toHaveBeenCalledTimes(2);
-            await Promise.resolve();
-            expect(microbit.analogValue[0]).toBe(100);
         });
 
         test('should not share the update interval between pins', async () => {
             await microbit.readAnalogIn(0);
-            await Promise.resolve();
-            await Promise.resolve();
             await microbit.readAnalogIn(1);
 
             expect(mockBLEInstance.read).toHaveBeenCalledTimes(2);
+        });
+
+        test('should resolve cached value and release BLE when the read fails', async () => {
+            const error = new Error('read failed');
+            microbit.analogValue[0] = 321;
+            mockBLEInstance.read.mockRejectedValue(error);
+
+            const value = await microbit.readAnalogIn(0);
+
+            expect(value).toBe(321);
+            expect(microbit.bleBusy).toBe(false);
+            expect(mockBLEInstance.handleDisconnectError).toHaveBeenCalledWith(error);
+        });
+
+        test('should keep bleAccessWaiting set by a command waiting during the read', async () => {
+            let finishRead;
+            mockBLEInstance.read.mockReturnValue(new Promise(resolve => {
+                finishRead = resolve;
+            }));
+            const reading = microbit.readAnalogIn(0);
+            microbit.bleAccessWaiting = true;
+            finishRead({message: createMockAnalogData(512)});
+            await reading;
+
+            expect(microbit.bleAccessWaiting).toBe(true);
         });
 
         test('should not wait or request another read while BLE is busy', async () => {
