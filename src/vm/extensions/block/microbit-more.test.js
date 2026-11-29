@@ -753,12 +753,20 @@ describe('MicrobitMore Connection Logic', () => {
             jest.advanceTimersByTime(microbit.analogInUpdateInterval);
         });
 
-        test('should read analog value from the pin characteristic', async () => {
+        test('should read the pin and resolve the new value when BLE is idle', async () => {
+            microbit.analogValue[0] = 123;
             const value = await microbit.readAnalogIn(0);
 
             expect(value).toBe(512);
+            expect(microbit.analogValue[0]).toBe(512);
             expect(mockBLEInstance.read).toHaveBeenCalledTimes(1);
             expect(mockBLEInstance.read.mock.calls[0][1]).toBe(ANALOG_IN_P0_CH);
+        });
+
+        test('should release BLE after reading', async () => {
+            await microbit.readAnalogIn(0);
+
+            expect(microbit.bleBusy).toBe(false);
         });
 
         test('should keep per-pin timestamps as an array after reading', async () => {
@@ -795,8 +803,44 @@ describe('MicrobitMore Connection Logic', () => {
 
             expect(mockBLEInstance.read).toHaveBeenCalledTimes(2);
         });
+
+        test('should resolve cached value and release BLE when the read fails', async () => {
+            const error = new Error('read failed');
+            microbit.analogValue[0] = 321;
+            mockBLEInstance.read.mockRejectedValue(error);
+
+            const value = await microbit.readAnalogIn(0);
+
+            expect(value).toBe(321);
+            expect(microbit.bleBusy).toBe(false);
+            expect(mockBLEInstance.handleDisconnectError).toHaveBeenCalledWith(error);
+        });
+
+        test('should keep bleAccessWaiting set by a command waiting during the read', async () => {
+            let finishRead;
+            mockBLEInstance.read.mockReturnValue(new Promise(resolve => {
+                finishRead = resolve;
+            }));
+            const reading = microbit.readAnalogIn(0);
+            microbit.bleAccessWaiting = true;
+            finishRead({message: createMockAnalogData(512)});
+            await reading;
+
+            expect(microbit.bleAccessWaiting).toBe(true);
+        });
+
+        test('should not wait or request another read while BLE is busy', async () => {
+            microbit.analogValue[0] = 321;
+            microbit.bleBusy = true;
+            const util = {yield: jest.fn()};
+
+            const value = await microbit.readAnalogIn(0, util);
+
+            expect(value).toBe(321);
+            expect(mockBLEInstance.read).not.toHaveBeenCalled();
+            expect(util.yield).not.toHaveBeenCalled();
+            expect(microbit.bleAccessWaiting).not.toBe(true);
+        });
     });
 });
-
-
 
