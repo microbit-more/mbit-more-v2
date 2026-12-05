@@ -1,0 +1,9 @@
+{
+  "name": "s6b_connect_drop",
+  "description": "S6b: 初回COMMAND_CH Read直後にHCI強制切断(reason=0x13)を発火し、_onConnect()中断時の再接続健全性を検証",
+  "seed": 42,
+  "link": {
+    "disconnect_after_reads": 1,
+    "disconnect_reason": 19
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "name": "s4_data_text_format_byte",
+  "description": "S4: MESSAGE_CHで11文字テキスト+[19]=0x14(20B)を送信する検証用プロファイル。POST /dataで11文字を送り、data.slice(8, 20)による末尾0x14混入を観察する",
+  "seed": 42
+}

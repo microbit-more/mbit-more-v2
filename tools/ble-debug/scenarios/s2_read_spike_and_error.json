@@ -1,0 +1,15 @@
+{
+  "name": "s2_read_spike_and_error",
+  "description": "S2: STATE_CH 5回ごとに1200msスパイク遅延(bleBusyTimeoutID=1000ms超過) + MOTION_CH 10回ごとにATT Unlikely Error(0x0E)を注入",
+  "seed": 42,
+  "read": {
+    "STATE": {
+      "every_n": 5,
+      "spike_delay_ms": 1200.0
+    },
+    "MOTION": {
+      "att_error_code": 14,
+      "att_error_every_n": 10
+    }
+  }
+}

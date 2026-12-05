@@ -51,7 +51,32 @@ uv run mbit-blesim --transport serial:/dev/cu.usbmodem1102,115200
 1. `mbit-more-v2` ルートで `npm run watch`、および [VS Code + Xcratch デバッグ手順](../../docs/debugging-ja.md) または `npm run start:local` を起動します。
 2. Chrome で拡張機能ブロックからスキャンを実行し、`BBC micro:bit [dbg]` を選択して接続します。
 
-## 5. ハードウェアなし自己検証テスト (`LocalLink`)
+## 5. Chaos Engine・動的シナリオ制御 (`scenarios/` & Control API)
+
+`mbit-blesim` 起動中はローカル HTTP Control API（既定 `http://127.0.0.1:8765`）で異常注入や仮想センサー・イベント操作を行えます。
+
+```bash
+# シナリオ一覧と現在のステータス確認
+curl -s http://127.0.0.1:8765/scenarios
+curl -s http://127.0.0.1:8765/status
+
+# プリセットシナリオを動的適用（例: S1 GATT競合 / S3 短絡Notify / S6 ブラックホール）
+curl -s -X POST http://127.0.0.1:8765/scenario -d '{"name": "s1_gatt_contention"}'
+curl -s -X POST http://127.0.0.1:8765/scenario -d '{"name": "s3_short_notify"}'
+curl -s -X POST http://127.0.0.1:8765/button -d '{"name": "A", "event": "CLICK"}'
+curl -s -X POST http://127.0.0.1:8765/scenario -d '{"name": "s6_timeout_blackhole"}'
+
+# 正常系へ戻す
+curl -s -X POST http://127.0.0.1:8765/faults/reset
+```
+
+起動時にシナリオを指定することも可能です:
+
+```bash
+uv run mbit-blesim --auto-port --scenario s2_read_spike_and_error
+```
+
+## 6. ハードウェアなし自己検証テスト (`LocalLink`)
 
 ```bash
 cd tools/ble-debug

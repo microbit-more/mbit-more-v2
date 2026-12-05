@@ -1,0 +1,20 @@
+{
+  "name": "s1_gatt_contention",
+  "description": "S1: Connection Interval拡大(120-150ms)とRead遅延(40ms)により、sendCommandInterval(30ms)の連続送信と定期ポーリングのGATT競合を再現",
+  "seed": 42,
+  "link": {
+    "conn_interval_min_ms": 120.0,
+    "conn_interval_max_ms": 150.0,
+    "max_latency": 0,
+    "supervision_timeout_ms": 4000.0,
+    "use_l2cap": true
+  },
+  "read": {
+    "STATE": {
+      "base_delay_ms": 40.0
+    },
+    "MOTION": {
+      "base_delay_ms": 40.0
+    }
+  }
+}
