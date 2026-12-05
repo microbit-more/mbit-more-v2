@@ -26,3 +26,12 @@ apm_modules/
 # Local SSL Certificates
 *.pem
 
+# BLE Debug Environment (Python / Bumble / Zephyr)
+tools/ble-debug/.venv/
+tools/ble-debug/logs/
+tools/ble-debug/zephyr/build/
+tools/ble-debug/zephyr/.west-cache/
+*.btsnoop
+__pycache__/
+.pytest_cache/
+

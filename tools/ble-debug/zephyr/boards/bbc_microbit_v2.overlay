@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/ {
+    chosen {
+        zephyr,bt-c2h-uart = &uart0;
+    };
+};
+
+&uart0 {
+    current-speed = <115200>;
+    /delete-property/ hw-flow-control;
+    status = "okay";
+};

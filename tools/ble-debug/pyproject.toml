@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mbit-blesim"
+version = "0.1.0"
+description = "Bumble-based BLE debug and chaos simulator for Microbit More v2"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "bumble>=0.0.200",
+    "pyserial>=3.5",
+    "pyserial-asyncio>=0.6",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+]
+
+[project.scripts]
+mbit-blesim = "mbit_blesim.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["mbit_blesim"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
