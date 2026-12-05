@@ -1,0 +1,10 @@
+{
+  "name": "s5_pixels_partial_drop",
+  "description": "S5: CMD_DISPLAY.PIXELS_0を通しCMD_DISPLAY.PIXELS_1のみドロップして5x5 LED更新のティアリング・再送挙動を検証",
+  "seed": 42,
+  "write": {
+    "drop_subcommands": [
+      "CMD_DISPLAY.PIXELS_1"
+    ]
+  }
+}

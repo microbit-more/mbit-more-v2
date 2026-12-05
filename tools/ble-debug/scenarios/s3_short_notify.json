@@ -1,0 +1,13 @@
+{
+  "name": "s3_short_notify",
+  "description": "S3: ACTION_EVENT_CH / PIN_EVENT_CH のNotifyを19バイトへ切り詰め、onNotify()のbyte[19]アクセスによるRangeErrorを再現",
+  "seed": 42,
+  "notify": {
+    "ACTION_EVENT": {
+      "truncate_len": 19
+    },
+    "PIN_EVENT": {
+      "truncate_len": 19
+    }
+  }
+}

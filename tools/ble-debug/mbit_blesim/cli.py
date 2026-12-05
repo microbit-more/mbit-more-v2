@@ -13,6 +13,8 @@ from typing import Any, Iterable
 from bumble.transport import open_transport
 from serial.tools import list_ports
 
+from .control_api import ControlApiServer
+from .fault_injector import FaultInjector, resolve_scenario_path
 from .gatt_server import VirtualMicrobitServer
 from .protocol import HardwareVersion
 
@@ -42,9 +44,14 @@ def build_serial_transport_spec(port: str, baudrate: int = 115200) -> str:
     return f"serial:{normalized},{baudrate}"
 
 
-def default_snoop_path() -> Path:
-    timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    return Path("logs") / f"session-{timestamp}.btsnoop"
+def default_snoop_path(timestamp: str | None = None) -> Path:
+    ts = timestamp or datetime.now().strftime("%Y%m%d-%H%M%S")
+    return Path("logs") / f"session-{ts}.btsnoop"
+
+
+def default_jsonl_path(timestamp: str | None = None) -> Path:
+    ts = timestamp or datetime.now().strftime("%Y%m%d-%H%M%S")
+    return Path("logs") / f"session-{ts}.jsonl"
 
 
 def _print_serial_ports() -> None:
@@ -116,6 +123,44 @@ def build_parser() -> argparse.ArgumentParser:
         help="Disable .btsnoop HCI capture output.",
     )
     parser.add_argument(
+        "--jsonl",
+        type=Path,
+        default=None,
+        help="Path to write JSONL event log (default: logs/session-<timestamp>.jsonl).",
+    )
+    parser.add_argument(
+        "--no-jsonl",
+        action="store_true",
+        help="Disable JSONL event log output.",
+    )
+    parser.add_argument(
+        "--scenario",
+        default=None,
+        help="Preset scenario name (e.g. s1_gatt_contention) or JSON file path.",
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help="PRNG seed override for deterministic fault injection.",
+    )
+    parser.add_argument(
+        "--control-host",
+        default="127.0.0.1",
+        help="Host for local HTTP control API (default: 127.0.0.1).",
+    )
+    parser.add_argument(
+        "--control-port",
+        type=int,
+        default=8765,
+        help="Port for local HTTP control API (default: 8765).",
+    )
+    parser.add_argument(
+        "--no-control-api",
+        action="store_true",
+        help="Disable the local HTTP control API server.",
+    )
+    parser.add_argument(
         "--log-level",
         default="INFO",
         choices=("DEBUG", "INFO", "WARNING", "ERROR"),
@@ -141,7 +186,14 @@ async def _run_server(args: argparse.Namespace) -> None:
     hardware = (
         HardwareVersion.MICROBIT_V2 if args.hw == "v2" else HardwareVersion.MICROBIT_V1
     )
-    snoop_path = None if args.no_snoop else (args.snoop or default_snoop_path())
+    ts = datetime.now().strftime("%Y%m%d-%H%M%S")
+    snoop_path = None if args.no_snoop else (args.snoop or default_snoop_path(ts))
+    jsonl_path = None if args.no_jsonl else (args.jsonl or default_jsonl_path(ts))
+
+    injector = FaultInjector(seed_override=args.seed)
+    if args.scenario:
+        scenario_path = resolve_scenario_path(args.scenario)
+        injector.load_file(scenario_path)
 
     stop_event = asyncio.Event()
     loop = asyncio.get_running_loop()
@@ -159,9 +211,21 @@ async def _run_server(args: argparse.Namespace) -> None:
             address=args.address,
             hardware=hardware,
             snoop_path=snoop_path,
+            jsonl_path=jsonl_path,
+            fault_injector=injector,
         )
         server.attach_hci(hci_source, hci_sink)
         await server.start()
+
+        control_api: ControlApiServer | None = None
+        if not args.no_control_api:
+            control_api = ControlApiServer(
+                server,
+                host=args.control_host,
+                port=args.control_port,
+            )
+            await control_api.start()
+
         terminated = getattr(hci_source, "terminated", None)
         stop_task = asyncio.create_task(stop_event.wait())
         wait_tasks: set[asyncio.Task[Any]] = {stop_task}
@@ -176,6 +240,8 @@ async def _run_server(args: argparse.Namespace) -> None:
                 raise SystemExit(1)
         finally:
             stop_task.cancel()
+            if control_api is not None:
+                await control_api.stop()
             await server.stop()
 
 
