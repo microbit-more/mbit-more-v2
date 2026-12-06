@@ -2,6 +2,7 @@ import BLE from './ble';
 import WebSerial from './serial-web';
 import { parseStateData } from './parsers/state-parser';
 import { parseMotionData } from './parsers/motion-parser';
+import { wrapTransportIfDebug } from './debug/debug-transport';
 
 const uint8ArrayToBase64 = array => window.btoa(String.fromCharCode(...array));
 
@@ -905,7 +906,7 @@ export class MicrobitMore {
      */
     scanBLE () {
         const connectorClass = BLE;
-        this._ble = new connectorClass(
+        const ble = new connectorClass(
             this.runtime,
             this._extensionId,
             {
@@ -917,13 +918,17 @@ export class MicrobitMore {
             this._onConnect,
             this.onDisconnect
         );
+        this._ble = wrapTransportIfDebug(ble, {
+            route: 'ble',
+            getBleBusy: () => this.bleBusy
+        });
     }
 
     /**
      * Start to scan USB serial devices to find micro:bit v2.
      */
     scanSerial () {
-        this._ble = new WebSerial(
+        const serial = new WebSerial(
             this.runtime,
             this._extensionId,
             {
@@ -934,6 +939,10 @@ export class MicrobitMore {
             this._onConnect,
             this.onDisconnect
         );
+        this._ble = wrapTransportIfDebug(serial, {
+            route: 'serial',
+            getBleBusy: () => this.bleBusy
+        });
     }
 
     /**
