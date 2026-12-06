@@ -1,8 +1,9 @@
 import BLE from './ble';
 import WebSerial from './serial-web';
-import { parseStateData } from './parsers/state-parser';
-import { parseMotionData } from './parsers/motion-parser';
-import { wrapTransportIfDebug } from './debug/debug-transport';
+import {parseStateData} from './parsers/state-parser';
+import {parseMotionData} from './parsers/motion-parser';
+import {wrapTransportIfDebug} from './debug/debug-transport';
+import {GattQueue, GattPriority} from './gatt-queue';
 
 const uint8ArrayToBase64 = array => window.btoa(String.fromCharCode(...array));
 
@@ -342,23 +343,67 @@ export class MicrobitMore {
 
         /**
          * Interval ID for data reading timeout.
-         * @type {number}
+         * @type {?number}
          * @private
          */
         this._timeoutID = null;
 
         /**
-         * A flag that is true while we are busy sending data to the BLE socket.
+         * Serialized GATT/transport operation queue.
+         * @type {GattQueue}
+         * @private
+         */
+        this._gattQueue = new GattQueue();
+
+        /**
+         * Monotonically increasing connection generation ID used to invalidate
+         * stale callbacks and queued tasks across disconnects/reconnects.
+         * @type {number}
+         * @private
+         */
+        this._connectionEpoch = 0;
+
+        /**
+         * Explicit busy flag used while disconnected or initializing a connection.
          * @type {boolean}
          * @private
          */
-        this.bleBusy = true;
+        this._manualBusy = true;
 
         /**
-         * ID for a timeout which is used to clear the busy flag if it has been
-         * true for a long time.
+         * Count of consecutive transient transport errors.
+         * @type {number}
+         * @private
          */
-        this.bleBusyTimeoutID = null;
+        this._consecutiveErrors = 0;
+
+        /**
+         * Maximum consecutive transient errors tolerated before disconnecting.
+         * @type {number}
+         */
+        this.maxConsecutiveErrors = 3;
+
+        /**
+         * Earliest wall-clock timestamp (ms) at which the next command packet may be written.
+         * @type {number}
+         * @private
+         */
+        this._nextCommandEarliestTime = 0;
+
+        /**
+         * Active pacing timers tracked for cancellation on disconnect.
+         * @type {Map<number, function>}
+         * @private
+         */
+        this._pacingTimers = new Map();
+
+        /**
+         * Maximum retries for a command set upon transient write failure.
+         * @type {number}
+         */
+        this.maxCommandRetries = 1;
+
+        this.bleAccessWaiting = false;
 
         this.onDisconnect = this.onDisconnect.bind(this);
         this._onConnect = this._onConnect.bind(this);
@@ -398,6 +443,94 @@ export class MicrobitMore {
     }
 
     /**
+     * Whether the transport is currently busy (disconnected, initializing, or queued).
+     * @return {boolean}
+     */
+    get bleBusy () {
+        return this._manualBusy || this._gattQueue.isBusy();
+    }
+
+    /**
+     * Set the explicit busy flag (while disconnected or initializing).
+     * @param {boolean} value - busy flag value.
+     */
+    set bleBusy (value) {
+        this._manualBusy = Boolean(value);
+    }
+
+    /**
+     * Determine whether an error indicates a fatal link disconnection rather
+     * than a transient ATT/transport error.
+     * @param {*} err - error thrown by transport.
+     * @return {boolean}
+     */
+    isFatalDisconnectError (err) {
+        if (!this.isConnected()) return true;
+        if (err && err.name === 'NetworkError') return true;
+        const msg = String((err && err.message) || err || '').toLowerCase();
+        return (
+            msg.includes('disconnected') ||
+            msg.includes('not connected') ||
+            msg.includes('connection lost') ||
+            msg.includes('port is not opened') ||
+            msg.includes('stopped receiving data')
+        );
+    }
+
+    /**
+     * Handle a transport error with epoch validation and transient-error tolerance.
+     * @param {*} err - error from transport read/write.
+     * @param {number} epoch - connection epoch when operation started.
+     * @private
+     */
+    _handleTransportError (err, epoch) {
+        if (epoch !== this._connectionEpoch || !this._ble) return;
+        if (this.isFatalDisconnectError(err)) {
+            this._ble.handleDisconnectError(err);
+            return;
+        }
+        this._consecutiveErrors += 1;
+        if (this._consecutiveErrors >= this.maxConsecutiveErrors) {
+            this._ble.handleDisconnectError(err);
+        }
+    }
+
+    /**
+     * Wait for ms unless cancelled by disconnect/epoch advance.
+     * @param {number} ms - delay in milliseconds.
+     * @param {number} epoch - active connection epoch.
+     * @return {Promise<void>}
+     * @private
+     */
+    _delay (ms, epoch) {
+        if (ms <= 0 || epoch !== this._connectionEpoch) {
+            return Promise.resolve();
+        }
+        return new Promise(resolve => {
+            const finish = () => {
+                this._pacingTimers.delete(timerId);
+                resolve();
+            };
+            const timerId = window.setTimeout(finish, ms);
+            this._pacingTimers.set(timerId, finish);
+        });
+    }
+
+    /**
+     * Cancel and resolve all pending pacing timers on disconnect.
+     * @private
+     */
+    _clearPacingTimers () {
+        const entries = Array.from(this._pacingTimers.entries());
+        this._pacingTimers.clear();
+        for (let i = 0; i < entries.length; i++) {
+            const [timerId, finish] = entries[i];
+            window.clearTimeout(timerId);
+            finish();
+        }
+    }
+
+    /**
      * Initialize configuration of the micro:bit.
      */
     initConfig () {
@@ -410,20 +543,23 @@ export class MicrobitMore {
      * Start updating process for micro:bit state and motion.
      */
     startUpdater () {
-        if (this.updater) {
-            clearTimeout(this.updater);
-        }
-        if (this.bleAccessWaiting) {
-            this.updater = setTimeout(() => this.startUpdater(), 0);
-            return;
-        }
+        this.stopUpdater();
+        if (!this.isConnected()) return;
+        const epoch = this._connectionEpoch;
         this.updateState()
-            .then(() => this.updateMotion())
-            .finally(() => {
-                this.updater = setTimeout(
-                    () => this.startUpdater(),
-                    this.microbitUpdateInterval
-                );
+            .then(() => {
+                if (epoch !== this._connectionEpoch || !this.isConnected()) {
+                    return this;
+                }
+                return this.updateMotion();
+            })
+            .then(() => {
+                if (epoch === this._connectionEpoch && this.isConnected()) {
+                    this.updater = setTimeout(
+                        () => this.startUpdater(),
+                        this.microbitUpdateInterval
+                    );
+                }
             });
     }
 
@@ -431,7 +567,10 @@ export class MicrobitMore {
      * Stop updating process for micro:bit state and motion.
      */
     stopUpdater () {
-        clearTimeout(this.updater);
+        if (this.updater) {
+            clearTimeout(this.updater);
+            this.updater = null;
+        }
     }
 
     /**
@@ -622,32 +761,37 @@ export class MicrobitMore {
         // value keeps a continuously running reporter from starving output
         // commands such as servo and motor control.
         if (this.bleBusy) return Promise.resolve(this.analogValue[pinIndex]);
-        this.bleBusy = true;
-        this.bleBusyTimeoutID = window.setTimeout(() => {
-            this.bleBusy = false;
-        }, 1000);
-        return this._ble.read(
-            MM_SERVICE.ID,
-            MM_SERVICE.ANALOG_IN_CH[pinIndex],
-            false
-        )
-            .then(result => {
-                if (!result || typeof result.message !== 'string') return;
-                const data = base64ToUint8Array(result.message);
-                if (data.byteLength < 2) return;
-                const dataView = new DataView(data.buffer, data.byteOffset, data.byteLength);
-                this.analogValue[pinIndex] = dataView.getUint16(0, true);
-                this.analogInLastUpdated[pinIndex] = Date.now();
-            })
-            .catch(err => this._ble.handleDisconnectError(err))
-            .finally(() => {
-                window.clearTimeout(this.bleBusyTimeoutID);
-                this.bleBusy = false;
-                // Do not clear bleAccessWaiting here. If an output command
-                // arrived during this read, startUpdater must keep yielding
-                // until that command has been retried.
-            })
-            .then(() => this.analogValue[pinIndex]);
+        const epoch = this._connectionEpoch;
+        return this._gattQueue.enqueue(
+            () => {
+                if (epoch !== this._connectionEpoch || !this.isConnected()) {
+                    return Promise.resolve(this.analogValue[pinIndex]);
+                }
+                return this._ble.read(
+                    MM_SERVICE.ID,
+                    MM_SERVICE.ANALOG_IN_CH[pinIndex],
+                    false
+                )
+                    .then(result => {
+                        if (epoch !== this._connectionEpoch) return;
+                        this._consecutiveErrors = 0;
+                        if (!result || typeof result.message !== 'string') return;
+                        const data = base64ToUint8Array(result.message);
+                        if (data.byteLength < 2) return;
+                        const dataView = new DataView(data.buffer, data.byteOffset, data.byteLength);
+                        this.analogValue[pinIndex] = dataView.getUint16(0, true);
+                        this.analogInLastUpdated[pinIndex] = Date.now();
+                    })
+                    .catch(err => {
+                        this._handleTransportError(err, epoch);
+                    })
+                    .then(() => this.analogValue[pinIndex]);
+            },
+            {
+                priority: GattPriority.HIGH,
+                onCancel: this.analogValue[pinIndex]
+            }
+        );
     }
 
     /**
@@ -655,37 +799,48 @@ export class MicrobitMore {
      * @return {Promise} - a Promise that resolves updated data holder.
      */
     updateState () {
-        if (!this.isConnected()) return Promise.resolve(this);
-        if (this.bleBusy) {
+        if (!this.isConnected() || this._manualBusy) {
             return Promise.resolve(this);
         }
-        this.bleBusy = true;
-        this.bleBusyTimeoutID = window.setTimeout(() => {
-            this.bleBusy = false;
-        }, 1000);
-        return new Promise(resolve => {
-            this._ble.read(
-                MM_SERVICE.ID,
-                MM_SERVICE.STATE_CH,
-                false)
-                .then(result => {
-                    window.clearTimeout(this.bleBusyTimeoutID);
-                    this.bleBusy = false;
-                    if (!result) return resolve(this);
-                    const data = base64ToUint8Array(result.message);
-                    const dataView = new DataView(data.buffer, 0);
-                    const parsed = parseStateData(dataView, this.gpio);
-                    if (parsed) {
-                        this.digitalLevel = parsed.digitalLevel;
-                        this.buttonState = parsed.buttonState;
-                        this.lightLevel = parsed.lightLevel;
-                        this.temperature = parsed.temperature;
-                        this.soundLevel = parsed.soundLevel;
-                    }
-                    this.resetConnectionTimeout();
-                    resolve(this);
-                });
-        });
+        const epoch = this._connectionEpoch;
+        return this._gattQueue.enqueue(
+            () => {
+                if (epoch !== this._connectionEpoch || !this.isConnected()) {
+                    return Promise.resolve(this);
+                }
+                return this._ble.read(
+                    MM_SERVICE.ID,
+                    MM_SERVICE.STATE_CH,
+                    false
+                )
+                    .then(result => {
+                        if (epoch !== this._connectionEpoch) return this;
+                        this._consecutiveErrors = 0;
+                        if (result && typeof result.message === 'string') {
+                            const data = base64ToUint8Array(result.message);
+                            const dataView = new DataView(data.buffer, data.byteOffset, data.byteLength);
+                            const parsed = parseStateData(dataView, this.gpio);
+                            if (parsed) {
+                                this.digitalLevel = parsed.digitalLevel;
+                                this.buttonState = parsed.buttonState;
+                                this.lightLevel = parsed.lightLevel;
+                                this.temperature = parsed.temperature;
+                                this.soundLevel = parsed.soundLevel;
+                            }
+                        }
+                        this.resetConnectionTimeout();
+                        return this;
+                    })
+                    .catch(err => {
+                        this._handleTransportError(err, epoch);
+                        return this;
+                    });
+            },
+            {
+                priority: GattPriority.LOW,
+                onCancel: this
+            }
+        );
     }
 
     /**
@@ -793,37 +948,48 @@ export class MicrobitMore {
      * @return {Promise} - a Promise that resolves updated data holder.
      */
     updateMotion () {
-        if (!this.isConnected()) return Promise.resolve(this);
-        if (this.bleBusy) {
+        if (!this.isConnected() || this._manualBusy) {
             return Promise.resolve(this);
         }
-        this.bleBusy = true;
-        this.bleBusyTimeoutID = window.setTimeout(() => {
-            this.bleBusy = false;
-        }, 1000);
-        return new Promise(resolve => {
-            this._ble.read(
-                MM_SERVICE.ID,
-                MM_SERVICE.MOTION_CH,
-                false)
-                .then(result => {
-                    window.clearTimeout(this.bleBusyTimeoutID);
-                    this.bleBusy = false;
-                    if (!result) return resolve(this);
-                    const data = base64ToUint8Array(result.message);
-                    const dataView = new DataView(data.buffer, 0);
-                    const parsed = parseMotionData(dataView);
-                    if (parsed) {
-                        this.pitch = parsed.pitch;
-                        this.roll = parsed.roll;
-                        this.acceleration = parsed.acceleration;
-                        this.compassHeading = parsed.compassHeading;
-                        this.magneticForce = parsed.magneticForce;
-                    }
-                    this.resetConnectionTimeout();
-                    resolve(this);
-                });
-        });
+        const epoch = this._connectionEpoch;
+        return this._gattQueue.enqueue(
+            () => {
+                if (epoch !== this._connectionEpoch || !this.isConnected()) {
+                    return Promise.resolve(this);
+                }
+                return this._ble.read(
+                    MM_SERVICE.ID,
+                    MM_SERVICE.MOTION_CH,
+                    false
+                )
+                    .then(result => {
+                        if (epoch !== this._connectionEpoch) return this;
+                        this._consecutiveErrors = 0;
+                        if (result && typeof result.message === 'string') {
+                            const data = base64ToUint8Array(result.message);
+                            const dataView = new DataView(data.buffer, data.byteOffset, data.byteLength);
+                            const parsed = parseMotionData(dataView);
+                            if (parsed) {
+                                this.pitch = parsed.pitch;
+                                this.roll = parsed.roll;
+                                this.acceleration = parsed.acceleration;
+                                this.compassHeading = parsed.compassHeading;
+                                this.magneticForce = parsed.magneticForce;
+                            }
+                        }
+                        this.resetConnectionTimeout();
+                        return this;
+                    })
+                    .catch(err => {
+                        this._handleTransportError(err, epoch);
+                        return this;
+                    });
+            },
+            {
+                priority: GattPriority.LOW,
+                onCancel: this
+            }
+        );
     }
 
     /**
@@ -962,7 +1128,7 @@ export class MicrobitMore {
         if (this._ble) {
             this._ble.disconnect();
         }
-        this.bleBusy = true;
+        this.onDisconnect();
         if (('serial' in navigator) && this.isKeyPressing('Shift')) {
             this.scanSerial();
         } else {
@@ -993,14 +1159,22 @@ export class MicrobitMore {
     }
 
     /**
-     * Reset all the state and timeout/interval ids.
+     * Reset all the state, queued operations, and timeout/interval ids.
      */
     onDisconnect () {
+        this._connectionEpoch += 1;
         this.stopUpdater();
         if (this._timeoutID) {
             window.clearTimeout(this._timeoutID);
             this._timeoutID = null;
         }
+        this._clearPacingTimers();
+        this._gattQueue.clear();
+        this._consecutiveErrors = 0;
+        this._nextCommandEarliestTime = 0;
+        this._manualBusy = true;
+        this.bleAccessWaiting = false;
+        this.initConfig();
     }
 
     /**
@@ -1016,81 +1190,126 @@ export class MicrobitMore {
     }
 
     /**
-     * Send a command to micro:bit.
-     * @param {object} command command to send.
-     * @param {number} command.id ID of the command.
-     * @param {Uint8Array} command.message Contents of the command.
-     * @return {Promise} a Promise that resolves when the data was sent and after send command interval.
+     * Write a single command packet to COMMAND_CH without pacing delay.
+     * @param {object} command - command to send.
+     * @param {number} command.id - ID of the command.
+     * @param {Uint8Array} command.message - contents of the command.
+     * @return {Promise} a Promise that resolves when transport write completes.
+     * @private
      */
-    sendCommand (command) {
+    _writeCommandPacket (command) {
         const data = uint8ArrayToBase64(
             new Uint8Array([
                 command.id,
                 ...command.message
             ])
         );
-        return new Promise(resolve => {
-            this._ble.write(
-                MM_SERVICE.ID,
-                MM_SERVICE.COMMAND_CH,
-                data,
-                'base64',
-                false
-            );
-            setTimeout(() => resolve(), this.sendCommandInterval);
-        });
+        return this._ble.write(
+            MM_SERVICE.ID,
+            MM_SERVICE.COMMAND_CH,
+            data,
+            'base64',
+            false
+        );
     }
 
     /**
-     * Send multiple commands sequentially.
-     * @param {Array.<{id: number, message: Uint8Array}>} commands array of command.
-     * @param {BlockUtility} util - utility object provided by the runtime.
-     * @return {?Promise} a Promise that resolves when the all commands was sent.
+     * Send a command to micro:bit and enforce minimum command interval.
+     * @param {object} command command to send.
+     * @param {number} command.id ID of the command.
+     * @param {Uint8Array} command.message Contents of the command.
+     * @return {Promise} a Promise that resolves when the data was sent and after send command interval.
      */
-    sendCommandSet (commands, util) {
-        if (!this.isConnected()) return Promise.resolve();
-        if (this.bleBusy) {
-            this.bleAccessWaiting = true;
-            if (util) {
-                util.yield(); // re-try this call after a while.
-            } else {
-                setTimeout(() => this.sendCommandSet(commands, util), 1);
-            }
-            return; // Do not return Promise.resolve() to re-try.
+    async sendCommand (command) {
+        const epoch = this._connectionEpoch;
+        const start = Date.now();
+        await this._writeCommandPacket(command);
+        const remaining = this.sendCommandInterval - (Date.now() - start);
+        if (remaining > 0) {
+            await this._delay(remaining, epoch);
         }
-        this.bleBusy = true;
-        // Clear busy and BLE access waiting flag when the scratch-link does not respond.
-        this.bleBusyTimeoutID = window.setTimeout(() => {
-            this.bleBusy = false;
-            this.bleAccessWaiting = false;
-        }, 1000);
-        return new Promise(resolve => {
-            commands.reduce((acc, cur) => acc.then(() => this.sendCommand(cur)),
-                Promise.resolve()
-            )
-                .then(() => {
-                    window.clearTimeout(this.bleBusyTimeoutID);
-                })
-                .catch(err => {
-                    this._ble.handleDisconnectError(err);
-                })
-                .finally(() => {
-                    this.bleBusy = false;
-                    this.bleAccessWaiting = false;
-                    resolve();
-                });
+    }
+
+    /**
+     * Send multiple commands sequentially as an atomic high-priority transaction.
+     * @param {Array.<{id: number, message: Uint8Array}>} commands array of command.
+     * @param {BlockUtility} [util] - utility object provided by the runtime (kept for signature compatibility).
+     * @return {Promise} a Promise that resolves when all commands were sent and paced.
+     */
+    // eslint-disable-next-line no-unused-vars
+    sendCommandSet (commands, util) {
+        if (!this.isConnected() || !commands || commands.length === 0) {
+            return Promise.resolve();
+        }
+        const epoch = this._connectionEpoch;
+        const queuedPromise = this._gattQueue.enqueue(
+            async () => {
+                if (epoch !== this._connectionEpoch || !this.isConnected()) return;
+                const preGap = this._nextCommandEarliestTime - Date.now();
+                if (preGap > 0) {
+                    await this._delay(preGap, epoch);
+                }
+                let attempt = 0;
+                while (attempt <= this.maxCommandRetries) {
+                    if (epoch !== this._connectionEpoch || !this.isConnected()) return;
+                    try {
+                        for (let i = 0; i < commands.length; i++) {
+                            if (epoch !== this._connectionEpoch || !this.isConnected()) return;
+                            const packetStart = Date.now();
+                            await this._writeCommandPacket(commands[i]);
+                            this._consecutiveErrors = 0;
+                            this._nextCommandEarliestTime = packetStart + this.sendCommandInterval;
+                            if (i < commands.length - 1) {
+                                const interGap = this._nextCommandEarliestTime - Date.now();
+                                if (interGap > 0) {
+                                    await this._delay(interGap, epoch);
+                                }
+                            }
+                        }
+                        break;
+                    } catch (err) {
+                        if (epoch !== this._connectionEpoch) return;
+                        if (this.isFatalDisconnectError(err) || attempt >= this.maxCommandRetries) {
+                            this._handleTransportError(err, epoch);
+                            return;
+                        }
+                        attempt += 1;
+                    }
+                }
+            },
+            {
+                priority: GattPriority.HIGH,
+                onCancel: undefined
+            }
+        );
+
+        return queuedPromise.then(() => {
+            if (epoch !== this._connectionEpoch) return;
+            const postGap = this._nextCommandEarliestTime - Date.now();
+            if (postGap > 0) {
+                return this._delay(postGap, epoch);
+            }
         });
     }
 
     /**
      * Starts reading data from peripheral after BLE has connected to it.
+     * @return {Promise}
      */
     _onConnect () {
-        this._ble.read(
-            MM_SERVICE.ID,
-            MM_SERVICE.COMMAND_CH,
-            false)
-            .then(result => {
+        const epoch = this._connectionEpoch;
+        this._manualBusy = true;
+        this._consecutiveErrors = 0;
+        this.resetConnectionTimeout();
+        return this._gattQueue.enqueue(
+            async () => {
+                if (epoch !== this._connectionEpoch) return;
+                const result = await this._ble.read(
+                    MM_SERVICE.ID,
+                    MM_SERVICE.COMMAND_CH,
+                    false
+                );
+                if (epoch !== this._connectionEpoch) return;
                 if (!result || typeof result.message !== 'string') {
                     throw new Error('Config is not readable');
                 }
@@ -1102,21 +1321,30 @@ export class MicrobitMore {
                 this.hardware = dataView.getUint8(0);
                 this.protocol = dataView.getUint8(1);
                 this.route = dataView.getUint8(2);
-                this._ble.startNotifications(
+
+                await this._ble.startNotifications(
                     MM_SERVICE.ID,
                     MM_SERVICE.ACTION_EVENT_CH,
-                    this.onNotify);
-                this._ble.startNotifications(
+                    this.onNotify
+                );
+                if (epoch !== this._connectionEpoch) return;
+
+                await this._ble.startNotifications(
                     MM_SERVICE.ID,
                     MM_SERVICE.PIN_EVENT_CH,
-                    this.onNotify);
+                    this.onNotify
+                );
+                if (epoch !== this._connectionEpoch) return;
+
                 if (this.hardware === MbitMoreHardwareVersion.MICROBIT_V1) {
                     this.microbitUpdateInterval = 100; // milliseconds
                 } else {
-                    this._ble.startNotifications(
+                    await this._ble.startNotifications(
                         MM_SERVICE.ID,
                         MM_SERVICE.MESSAGE_CH,
-                        this.onNotify);
+                        this.onNotify
+                    );
+                    if (epoch !== this._connectionEpoch) return;
                     this.microbitUpdateInterval = 50; // milliseconds
                 }
                 if (this.route === CommunicationRoute.SERIAL) {
@@ -1125,11 +1353,25 @@ export class MicrobitMore {
                     this.sendCommandInterval = 30; // milliseconds
                 }
                 this.initConfig();
-                this.bleBusy = false;
-                this.startUpdater();
+                this._manualBusy = false;
                 this.resetConnectionTimeout();
-            })
-            .catch(err => this._ble.handleDisconnectError(err));
+                this.startUpdater();
+            },
+            {
+                priority: GattPriority.HIGH,
+                onCancel: undefined
+            }
+        ).catch(err => {
+            if (epoch === this._connectionEpoch) {
+                if (this._timeoutID) {
+                    window.clearTimeout(this._timeoutID);
+                    this._timeoutID = null;
+                }
+                if (this._ble) {
+                    this._ble.handleDisconnectError(err);
+                }
+            }
+        });
     }
 
     /**
@@ -1204,7 +1446,13 @@ export class MicrobitMore {
      */
     resetConnectionTimeout () {
         if (this._timeoutID) window.clearTimeout(this._timeoutID);
-        this._timeoutID = window.setTimeout(() => this._ble.handleDisconnectError(BLEDataStoppedError), BLETimeout);
+        const epoch = this._connectionEpoch;
+        this._timeoutID = window.setTimeout(() => {
+            if (epoch !== this._connectionEpoch) return;
+            if (this._ble) {
+                this._ble.handleDisconnectError(BLEDataStoppedError);
+            }
+        }, BLETimeout);
     }
 
     /**

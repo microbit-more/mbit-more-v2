@@ -968,16 +968,30 @@ describe('MicrobitMore Connection Logic', () => {
             expect(mockBLEInstance.read).toHaveBeenCalledTimes(2);
         });
 
-        test('should resolve cached value and release BLE when the read fails', async () => {
-            const error = new Error('read failed');
+        test('should resolve cached value and stay connected on a single transient error, disconnecting after maxConsecutiveErrors or NetworkError', async () => {
+            const transientErr = new Error('ATT error 0x0e');
             microbit.analogValue[0] = 321;
-            mockBLEInstance.read.mockRejectedValue(error);
+            mockBLEInstance.read.mockRejectedValue(transientErr);
 
-            const value = await microbit.readAnalogIn(0);
-
-            expect(value).toBe(321);
+            // First transient error tolerates and keeps connection
+            const val1 = await microbit.readAnalogIn(0);
+            expect(val1).toBe(321);
             expect(microbit.bleBusy).toBe(false);
-            expect(mockBLEInstance.handleDisconnectError).toHaveBeenCalledWith(error);
+            expect(mockBLEInstance.handleDisconnectError).not.toHaveBeenCalled();
+
+            // Reaching maxConsecutiveErrors triggers handleDisconnectError
+            await microbit.readAnalogIn(1);
+            await microbit.readAnalogIn(2);
+            expect(mockBLEInstance.handleDisconnectError).toHaveBeenCalledWith(transientErr);
+
+            // Fatal NetworkError triggers handleDisconnectError immediately
+            mockBLEInstance.handleDisconnectError.mockClear();
+            const netErr = new Error('GATT Server is disconnected');
+            netErr.name = 'NetworkError';
+            mockBLEInstance.read.mockRejectedValue(netErr);
+            jest.advanceTimersByTime(microbit.analogInUpdateInterval);
+            await microbit.readAnalogIn(0);
+            expect(mockBLEInstance.handleDisconnectError).toHaveBeenCalledWith(netErr);
         });
 
         test('should keep bleAccessWaiting set by a command waiting during the read', async () => {
@@ -1015,6 +1029,278 @@ describe('MicrobitMore Connection Logic', () => {
 
             expect(value).toBe(321);
             expect(microbit.analogValue[0]).toBe(321);
+        });
+    });
+
+    describe('Communication Architecture Improvements (S1 / S2 / S5 / S6)', () => {
+        const COMMAND_CH = '0b500100-607f-4151-9091-7d008d6ffc5c';
+        const STATE_CH = '0b500101-607f-4151-9091-7d008d6ffc5c';
+        const PIN_EVENT_CH = '0b500110-607f-4151-9091-7d008d6ffc5c';
+        const ACTION_EVENT_CH = '0b500111-607f-4151-9091-7d008d6ffc5c';
+        const MESSAGE_CH = '0b500130-607f-4151-9091-7d008d6ffc5c';
+
+        beforeEach(() => {
+            jest.useRealTimers();
+            microbit.scan();
+            mockBLEInstance.isConnected.mockReturnValue(true);
+            mockBLEInstance.write.mockReset();
+            mockBLEInstance.write.mockResolvedValue();
+            mockBLEInstance.startNotifications.mockReset();
+            mockBLEInstance.startNotifications.mockResolvedValue();
+            microbit.bleBusy = false;
+        });
+
+        test('S1: sendCommandSet awaits write() completion and prevents concurrent read contention', async () => {
+            let inFlight = 0;
+            let maxInFlight = 0;
+            let releaseWrite;
+
+            mockBLEInstance.write.mockImplementation(() => {
+                inFlight += 1;
+                maxInFlight = Math.max(maxInFlight, inFlight);
+                return new Promise(resolve => {
+                    releaseWrite = () => {
+                        inFlight -= 1;
+                        resolve();
+                    };
+                });
+            });
+            mockBLEInstance.read.mockImplementation((svc, chId) => {
+                inFlight += 1;
+                maxInFlight = Math.max(maxInFlight, inFlight);
+                inFlight -= 1;
+                if (chId === STATE_CH) {
+                    return Promise.resolve({message: createMockStateData()});
+                }
+                return Promise.resolve({message: createMockMotionData()});
+            });
+
+            const cmdPromise = microbit.sendCommandSet([{id: 0x23, message: new Uint8Array([0, 90])}]);
+            await new Promise(r => setTimeout(r, 5));
+
+            // Attempt polling read while slow write is still in flight
+            const statePromise = microbit.updateState();
+            await new Promise(r => setTimeout(r, 5));
+
+            expect(mockBLEInstance.write).toHaveBeenCalledTimes(1);
+            expect(mockBLEInstance.read).not.toHaveBeenCalled();
+            expect(maxInFlight).toBe(1);
+
+            releaseWrite();
+            await Promise.all([cmdPromise, statePromise]);
+
+            expect(mockBLEInstance.read).toHaveBeenCalledTimes(1);
+            expect(maxInFlight).toBe(1);
+        });
+
+        test('S1: hybrid pacing releases queue immediately after fast write while pacing caller to sendCommandInterval', async () => {
+            microbit.sendCommandInterval = 40;
+            const events = [];
+
+            mockBLEInstance.write.mockImplementation(() => {
+                events.push('writeDone');
+                return Promise.resolve();
+            });
+            mockBLEInstance.read.mockImplementation(() => {
+                events.push('readDone');
+                return Promise.resolve({message: createMockStateData()});
+            });
+
+            const t0 = Date.now();
+            const cmdPromise = microbit.sendCommandSet([{id: 0x21, message: new Uint8Array([0, 1])}]);
+            const readPromise = microbit.updateState();
+
+            await readPromise;
+            const afterReadMs = Date.now() - t0;
+            await cmdPromise;
+            const afterCmdMs = Date.now() - t0;
+
+            expect(events).toEqual(['writeDone', 'readDone']);
+            expect(afterReadMs).toBeLessThan(35);
+            expect(afterCmdMs).toBeGreaterThanOrEqual(30);
+        });
+
+        test('S2: slow read (>1000ms) never releases lock early, and transient ATT error recovers without hanging', async () => {
+            let releaseSlowRead;
+            mockBLEInstance.read.mockImplementationOnce(() => new Promise(resolve => {
+                releaseSlowRead = () => resolve({message: createMockStateData()});
+            }));
+
+            const slowState = microbit.updateState();
+            await new Promise(r => setTimeout(r, 10));
+            expect(microbit.bleBusy).toBe(true);
+            // Even if >1000ms passes without bleBusyTimeoutID, lock stays held until settlement
+            releaseSlowRead();
+            await slowState;
+            expect(microbit.bleBusy).toBe(false);
+
+            // Transient ATT error on updateState and updateMotion must not reject or stall
+            const attError = new Error('ATT Error 0x0e');
+            mockBLEInstance.read
+                .mockRejectedValueOnce(attError)
+                .mockResolvedValueOnce({message: createMockMotionData()})
+                .mockResolvedValueOnce({message: createMockStateData()});
+
+            await expect(microbit.updateState()).resolves.toBe(microbit);
+            expect(mockBLEInstance.handleDisconnectError).not.toHaveBeenCalled();
+            await expect(microbit.updateMotion()).resolves.toBe(microbit);
+            await expect(microbit.updateState()).resolves.toBe(microbit);
+            expect(microbit.lightLevel).toBe(50);
+
+            // Consecutive errors reaching maxConsecutiveErrors trigger disconnect
+            mockBLEInstance.read.mockRejectedValue(attError);
+            await microbit.updateState();
+            await microbit.updateState();
+            await microbit.updateState();
+            expect(mockBLEInstance.handleDisconnectError).toHaveBeenCalledWith(attError);
+        });
+
+        test('S5: displayPixels sends PIXELS_0 and PIXELS_1 atomically without read interleaving and retries pair on transient error', async () => {
+            microbit.sendCommandInterval = 10;
+            const matrix = Array.from({length: 5}, () => [1, 2, 3, 4, 5]);
+            const trace = [];
+            let firstCall = true;
+
+            mockBLEInstance.write.mockImplementation((_svc, _ch, payload) => {
+                const raw = atob(payload);
+                const cmdId = raw.charCodeAt(0);
+                trace.push(`write:0x${cmdId.toString(16)}`);
+                if (firstCall) {
+                    firstCall = false;
+                    return Promise.reject(new Error('transient write glitch'));
+                }
+                return Promise.resolve();
+            });
+            mockBLEInstance.read.mockImplementation(() => {
+                trace.push('read:STATE');
+                return Promise.resolve({message: createMockStateData()});
+            });
+
+            const pDisplay = microbit.displayPixels(matrix);
+            const pState = microbit.updateState();
+            await Promise.all([pDisplay, pState]);
+
+            // PIXELS_0 (0x42) failed once -> retried pair [0x42, 0x43] atomically before STATE read
+            expect(trace).toEqual(['write:0x42', 'write:0x42', 'write:0x43', 'read:STATE']);
+        });
+
+        test('S5: when PIXELS_1 fails transiently, retries full [PIXELS_0, PIXELS_1] pair', async () => {
+            microbit.sendCommandInterval = 5;
+            const matrix = Array.from({length: 5}, () => [1, 2, 3, 4, 5]);
+            const sentIds = [];
+            let failPixels1Once = true;
+
+            mockBLEInstance.write.mockImplementation((_svc, _ch, payload) => {
+                const cmdId = atob(payload).charCodeAt(0);
+                sentIds.push(cmdId);
+                if (cmdId === 0x43 && failPixels1Once) {
+                    failPixels1Once = false;
+                    return Promise.reject(new Error('transient pixels_1 error'));
+                }
+                return Promise.resolve();
+            });
+
+            await microbit.displayPixels(matrix);
+
+            expect(sentIds).toEqual([0x42, 0x43, 0x42, 0x43]);
+            expect(mockBLEInstance.handleDisconnectError).not.toHaveBeenCalled();
+        });
+
+        test('S6: _onConnect serializes startNotifications before starting updater', async () => {
+            const order = [];
+            const mockConfig = btoa(String.fromCharCode(2, 2, 0)); // V2, proto=2, BLE
+            mockBLEInstance.read.mockImplementation((_svc, chId) => {
+                if (chId === COMMAND_CH) {
+                    order.push('read:COMMAND');
+                    return Promise.resolve({message: mockConfig});
+                }
+                return Promise.resolve(null);
+            });
+            mockBLEInstance.startNotifications.mockImplementation((_svc, chId) => {
+                order.push(`startNotify:${chId}`);
+                return new Promise(resolve => setTimeout(() => {
+                    order.push(`doneNotify:${chId}`);
+                    resolve();
+                }, 5));
+            });
+            microbit.startUpdater.mockImplementation(() => {
+                order.push('startUpdater');
+            });
+
+            await microbit._onConnect();
+
+            expect(order).toEqual([
+                'read:COMMAND',
+                `startNotify:${ACTION_EVENT_CH}`,
+                `doneNotify:${ACTION_EVENT_CH}`,
+                `startNotify:${PIN_EVENT_CH}`,
+                `doneNotify:${PIN_EVENT_CH}`,
+                `startNotify:${MESSAGE_CH}`,
+                `doneNotify:${MESSAGE_CH}`,
+                'startUpdater'
+            ]);
+            expect(microbit.bleBusy).toBe(false);
+        });
+
+        test('S6b: aborting _onConnect via onDisconnect cancels remaining notifications and prevents zombie startUpdater', async () => {
+            const order = [];
+            const mockConfig = btoa(String.fromCharCode(2, 2, 0));
+            let releaseActionNotify;
+
+            mockBLEInstance.read.mockResolvedValue({message: mockConfig});
+            mockBLEInstance.startNotifications.mockImplementation((_svc, chId) => {
+                order.push(chId);
+                if (chId === ACTION_EVENT_CH) {
+                    return new Promise(resolve => {
+                        releaseActionNotify = resolve;
+                    });
+                }
+                return Promise.resolve();
+            });
+            microbit.startUpdater.mockImplementation(() => {
+                order.push('startUpdater');
+            });
+
+            const connectPromise = microbit._onConnect();
+            await new Promise(r => setTimeout(r, 5));
+            expect(order).toEqual([ACTION_EVENT_CH]);
+
+            // Disconnect mid-handshake
+            microbit.onDisconnect();
+            releaseActionNotify();
+            await connectPromise;
+
+            expect(order).toEqual([ACTION_EVENT_CH]);
+            expect(microbit.startUpdater).not.toHaveBeenCalled();
+            expect(microbit.bleBusy).toBe(true);
+        });
+
+        test('S6: onDisconnect clears pending commands, timers, and resets hardware config for clean reconnect', async () => {
+            microbit.config.mic = true;
+            microbit.config.pinMode[0] = 'TOUCH';
+            microbit.updater = setTimeout(() => {}, 10000);
+            microbit._timeoutID = setTimeout(() => {}, 10000);
+
+            let releasePendingWrite;
+            mockBLEInstance.write.mockImplementation(() => new Promise(resolve => {
+                releasePendingWrite = resolve;
+            }));
+            const pendingCmd = microbit.sendCommandSet([{id: 0x21, message: new Uint8Array([0, 1])}]);
+            await new Promise(r => setTimeout(r, 5));
+
+            microbit.onDisconnect();
+
+            // Pending command waiter resolves immediately without hanging
+            await expect(pendingCmd).resolves.toBeUndefined();
+            expect(microbit.updater).toBeNull();
+            expect(microbit._timeoutID).toBeNull();
+            expect(microbit.config.mic).toBe(false);
+            expect(microbit.config.pinMode).toEqual({});
+            expect(microbit.bleBusy).toBe(true);
+
+            // Late settlement of pre-disconnect write does not corrupt state
+            releasePendingWrite();
+            await new Promise(r => setTimeout(r, 5));
         });
     });
 });
