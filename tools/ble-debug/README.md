@@ -76,7 +76,32 @@ curl -s -X POST http://127.0.0.1:8765/faults/reset
 uv run mbit-blesim --auto-port --scenario s2_read_spike_and_error
 ```
 
-## 6. ハードウェアなし自己検証テスト (`LocalLink`)
+## 6. ブラウザ側テレメトリ計測 (`debug-transport.js`)
+
+ブラウザ上で GATT 操作の RTT・並列競合 (`inFlightCount > 1`)・エラー履歴を取得したい場合は、URL クエリまたは DevTools Console から有効化できます（無効時は元インスタンスをそのまま使用するためオーバーヘッド 0 です）。
+
+1. **有効化**:
+   - URL に `?mbitMoreDebug=1` を付与して Scratch エディタを開く、またはスキャン前に Chrome DevTools Console で以下を実行:
+     ```js
+     window.__MBIT_MORE_DEBUG__ = true;
+     ```
+2. **集計・トレース出力（DevTools Console）**:
+   ```js
+   // 操作回数・平均/P50/P95/最大RTT・競合回数・直近エラーを表示
+   window.__MBIT_MORE_DEBUG__.getSummary();
+
+   // 競合やエラーが発生した操作だけを抽出
+   window.__MBIT_MORE_DEBUG__.getEntries({ contentionOnly: true });
+   window.__MBIT_MORE_DEBUG__.getEntries({ errorsOnly: true });
+
+   // ログを JSON ファイルとしてダウンロード（.jsonl / .btsnoop との時刻突合用）
+   window.__MBIT_MORE_DEBUG__.exportTrace({ download: true });
+
+   // ログをリセット
+   window.__MBIT_MORE_DEBUG__.clear();
+   ```
+
+## 7. ハードウェアなし自己検証テスト (`LocalLink`)
 
 ```bash
 cd tools/ble-debug
