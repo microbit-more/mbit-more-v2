@@ -1362,7 +1362,7 @@ function _toConsumableArray(r) {
   return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray$2(r) || _nonIterableSpread();
 }
 
-function _defineProperty$1(e, r, t) {
+function _defineProperty(e, r, t) {
   return (r = toPropertyKey(r)) in e ? Object.defineProperty(e, r, {
     value: t,
     enumerable: true,
@@ -1874,8 +1874,8 @@ function requireJsonStringifyRecursive() {
   return jsonStringifyRecursive;
 }
 
-function ownKeys$3(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread$3(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys$3(Object(t), true).forEach(function (r) { _defineProperty$1(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys$3(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function ownKeys$2(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread$2(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys$2(Object(t), true).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys$2(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 var hasRequiredUtil_inspect_polyfill;
 function requireUtil_inspect_polyfill() {
   if (hasRequiredUtil_inspect_polyfill) return util_inspect_polyfill;
@@ -2153,9 +2153,9 @@ function requireUtil_inspect_polyfill() {
     return braces[0] + (base === "" ? "" : base + "\n") + "  " + output.join(",\n  ") + " " + braces[1];
   }
   function _extend(origin, add) {
-    var typedOrigin = _objectSpread$3({}, origin);
+    var typedOrigin = _objectSpread$2({}, origin);
     if (!add || !isObject(add)) return origin;
-    var clonedAdd = _objectSpread$3({}, add);
+    var clonedAdd = _objectSpread$2({}, add);
     var keys = Object.keys(add);
     var i = keys.length;
     while (i--) {
@@ -2199,7 +2199,7 @@ function requireUtil_inspect_polyfill() {
                   } else if (_typeof$1(tempArg) !== "object" || tempArg === null) {
                     tempStr = String(tempArg);
                   } else {
-                    tempStr = inspect(tempArg, _objectSpread$3(_objectSpread$3({}, inspectOptions), {}, {
+                    tempStr = inspect(tempArg, _objectSpread$2(_objectSpread$2({}, inspectOptions), {}, {
                       compact: 3,
                       colors: false,
                       depth: 0
@@ -2226,7 +2226,7 @@ function requireUtil_inspect_polyfill() {
                 tempStr = inspect(args[++a], inspectOptions);
                 break;
               case 111:
-                tempStr = inspect(args[++a], _objectSpread$3(_objectSpread$3({}, inspectOptions), {}, {
+                tempStr = inspect(args[++a], _objectSpread$2(_objectSpread$2({}, inspectOptions), {}, {
                   showHidden: true,
                   showProxy: true,
                   depth: 4
@@ -2360,8 +2360,8 @@ function requireInterfaces() {
 function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: true } : { done: false, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = true, u = false; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = true, o = r; }, f: function f() { try { a || null == t.return || t.return(); } finally { if (u) throw o; } } }; }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function ownKeys$2(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread$2(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys$2(Object(t), true).forEach(function (r) { _defineProperty$1(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys$2(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function ownKeys$1(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread$1(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys$1(Object(t), true).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys$1(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 var hasRequiredBaseLogger;
 function requireBaseLogger() {
   if (hasRequiredBaseLogger) return BaseLogger;
@@ -2600,7 +2600,7 @@ function requireBaseLogger() {
       }
       function formatStackFrames(frames, settings) {
         return frames.map(function (stackFrame) {
-          return (0, formatTemplate_js_1.formatTemplate)(settings, settings.prettyErrorStackTemplate, _objectSpread$2({}, stackFrame), true);
+          return (0, formatTemplate_js_1.formatTemplate)(settings, settings.prettyErrorStackTemplate, _objectSpread$1({}, stackFrame), true);
         });
       }
       function formatErrorMessage(error) {
@@ -3128,7 +3128,7 @@ function requireBaseLogger() {
         key: "getSubLogger",
         value: function getSubLogger(settings, logObj) {
           var _this$settings, _this$settings2, _this$settings3, _settings$prefix2;
-          var subLoggerSettings = _objectSpread$2(_objectSpread$2(_objectSpread$2({}, this.settings), settings), {}, {
+          var subLoggerSettings = _objectSpread$1(_objectSpread$1(_objectSpread$1({}, this.settings), settings), {}, {
             parentNames: ((_this$settings = this.settings) === null || _this$settings === void 0 ? void 0 : _this$settings.parentNames) != null && ((_this$settings2 = this.settings) === null || _this$settings2 === void 0 ? void 0 : _this$settings2.name) != null ? [].concat(_toConsumableArray(this.settings.parentNames), [this.settings.name]) : ((_this$settings3 = this.settings) === null || _this$settings3 === void 0 ? void 0 : _this$settings3.name) != null ? [this.settings.name] : undefined,
             prefix: [].concat(_toConsumableArray(this.settings.prefix), _toConsumableArray((_settings$prefix2 = settings === null || settings === void 0 ? void 0 : settings.prefix) !== null && _settings$prefix2 !== void 0 ? _settings$prefix2 : []))
           });
@@ -3192,7 +3192,7 @@ function requireBaseLogger() {
           var _this2 = this;
           var seen = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : [];
           if (seen.includes(source)) {
-            return _objectSpread$2({}, source);
+            return _objectSpread$1({}, source);
           }
           if (_typeof$1(source) === "object" && source !== null) {
             seen.push(source);
@@ -3294,7 +3294,7 @@ function requireBaseLogger() {
           if (Array.isArray(source)) {
             return _toConsumableArray(source);
           } else {
-            return _objectSpread$2({}, source);
+            return _objectSpread$1({}, source);
           }
         }
       }, {
@@ -3308,14 +3308,14 @@ function requireBaseLogger() {
           });
           if (this.settings.argumentsArrayName == null) {
             if (args.length === 1 && !Array.isArray(args[0]) && runtime.isBuffer(args[0]) !== true && !(args[0] instanceof Date)) {
-              clonedLogObj = _typeof$1(args[0]) === "object" && args[0] != null ? _objectSpread$2(_objectSpread$2({}, args[0]), clonedLogObj) : _objectSpread$2({
+              clonedLogObj = _typeof$1(args[0]) === "object" && args[0] != null ? _objectSpread$1(_objectSpread$1({}, args[0]), clonedLogObj) : _objectSpread$1({
                 0: args[0]
               }, clonedLogObj);
             } else {
-              clonedLogObj = _objectSpread$2(_objectSpread$2({}, clonedLogObj), args);
+              clonedLogObj = _objectSpread$1(_objectSpread$1({}, clonedLogObj), args);
             }
           } else {
-            clonedLogObj = _objectSpread$2(_objectSpread$2({}, clonedLogObj), {}, _defineProperty$1({}, this.settings.argumentsArrayName, args));
+            clonedLogObj = _objectSpread$1(_objectSpread$1({}, clonedLogObj), {}, _defineProperty({}, this.settings.argumentsArrayName, args));
           }
           return clonedLogObj;
         }
@@ -3358,7 +3358,7 @@ function requireBaseLogger() {
       }, {
         key: "_addMetaToLogObj",
         value: function _addMetaToLogObj(logObj, logLevelId, logLevelName) {
-          return _objectSpread$2(_objectSpread$2({}, logObj), {}, _defineProperty$1({}, this.settings.metaProperty, runtime.getMeta(logLevelId, logLevelName, this.stackDepthLevel, !this.captureStackForMeta, this.settings.name, this.settings.parentNames)));
+          return _objectSpread$1(_objectSpread$1({}, logObj), {}, _defineProperty({}, this.settings.metaProperty, runtime.getMeta(logLevelId, logLevelName, this.stackDepthLevel, !this.captureStackForMeta, this.settings.name, this.settings.parentNames)));
         }
       }, {
         key: "_shouldCaptureStack",
@@ -3389,8 +3389,8 @@ function requireBaseLogger() {
   return BaseLogger;
 }
 
-function ownKeys$1(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread$1(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys$1(Object(t), true).forEach(function (r) { _defineProperty$1(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys$1(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), true).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 function _callSuper$1(t, o, e) { return o = _getPrototypeOf(o), _possibleConstructorReturn(t, _isNativeReflectConstruct$1() ? Reflect.construct(o, e || [], _getPrototypeOf(t).constructor) : o.apply(t, e)); }
 function _isNativeReflectConstruct$1() { try { var t = !Boolean.prototype.valueOf.call(Reflect.construct(Boolean, [], function () {})); } catch (t) {} return (_isNativeReflectConstruct$1 = function _isNativeReflectConstruct() { return !!t; })(); }
 function _superPropGet(t, o, e, r) { var p = _get(_getPrototypeOf(t.prototype ), o, e); return 2 & r && "function" == typeof p ? function (t) { return p.apply(e, t); } : p; }
@@ -3430,7 +3430,7 @@ function requireCjs() {
       function Logger(settings, logObj) {
         _classCallCheck(this, Logger);
         var isBrowser = typeof window !== "undefined" && typeof document !== "undefined";
-        var normalizedSettings = _objectSpread$1({}, settings !== null && settings !== void 0 ? settings : {});
+        var normalizedSettings = _objectSpread({}, settings !== null && settings !== void 0 ? settings : {});
         if (isBrowser) {
           var _settings$stylePretty;
           normalizedSettings.stylePrettyLogs = (_settings$stylePretty = settings === null || settings === void 0 ? void 0 : settings.stylePrettyLogs) !== null && _settings$stylePretty !== void 0 ? _settings$stylePretty : true;
@@ -5245,700 +5245,6 @@ var parseMotionData = function parseMotionData(dataView) {
   };
 };
 
-function _defineProperty(e, r, t) {
-  return (r = toPropertyKey$1(r)) in e ? Object.defineProperty(e, r, {
-    value: t,
-    enumerable: true,
-    configurable: true,
-    writable: true
-  }) : e[r] = t, e;
-}
-
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), true).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-var CHAR_NAMES = {
-  '0b500100-607f-4151-9091-7d008d6ffc5c': 'COMMAND',
-  '0b500101-607f-4151-9091-7d008d6ffc5c': 'STATE',
-  '0b500102-607f-4151-9091-7d008d6ffc5c': 'MOTION',
-  '0b500110-607f-4151-9091-7d008d6ffc5c': 'PIN_EVENT',
-  '0b500111-607f-4151-9091-7d008d6ffc5c': 'ACTION_EVENT',
-  '0b500120-607f-4151-9091-7d008d6ffc5c': 'ANALOG_0',
-  '0b500121-607f-4151-9091-7d008d6ffc5c': 'ANALOG_1',
-  '0b500122-607f-4151-9091-7d008d6ffc5c': 'ANALOG_2',
-  '0b500130-607f-4151-9091-7d008d6ffc5c': 'MESSAGE'
-};
-var DEFAULT_MAX_ENTRIES = 2000;
-var round2 = function round2(value) {
-  return Math.round(value * 100) / 100;
-};
-var defaultNow = function defaultNow() {
-  if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
-    return performance.now();
-  }
-  return Date.now();
-};
-
-/**
- * Resolve a GATT characteristic UUID into a short human-readable name.
- * @param {?string} uuid - characteristic UUID string.
- * @returns {?string} short characteristic name or lowercased UUID.
- */
-var resolveCharacteristicName = function resolveCharacteristicName(uuid) {
-  if (!uuid) return null;
-  var normalized = String(uuid).toLowerCase();
-  return CHAR_NAMES[normalized] || normalized;
-};
-
-/**
- * Check whether browser-side BLE debug telemetry is enabled.
- * @returns {boolean} true if enabled via query string or window global.
- */
-var isDebugEnabled = function isDebugEnabled() {
-  if (typeof window === 'undefined') {
-    return false;
-  }
-  var dbg = window.__MBIT_MORE_DEBUG__;
-  if (dbg === true) {
-    return true;
-  }
-  if (_typeof$2(dbg) === 'object' && dbg !== null) {
-    return dbg.enabled !== false;
-  }
-  if (window.location && window.location.search) {
-    try {
-      var params = new URLSearchParams(window.location.search);
-      var value = params.get('mbitMoreDebug');
-      return value === '1' || value === 'true';
-    } catch (err) {
-      return false;
-    }
-  }
-  return false;
-};
-var bytesToHex = function bytesToHex(bytes) {
-  var parts = [];
-  for (var i = 0; i < bytes.length; i++) {
-    parts.push(bytes[i].toString(16).padStart(2, '0'));
-  }
-  return parts.join('');
-};
-var decodeBase64Bytes = function decodeBase64Bytes(str) {
-  if (typeof atob === 'function') {
-    var raw = atob(str);
-    var bytes = new Uint8Array(raw.length);
-    for (var i = 0; i < raw.length; i++) {
-      bytes[i] = raw.charCodeAt(i) & 0xff;
-    }
-    return bytes;
-  }
-  if (typeof Buffer !== 'undefined') {
-    return new Uint8Array(Buffer.from(str, 'base64'));
-  }
-  return null;
-};
-
-/**
- * Convert a base64 string or binary buffer into hex string and byte length.
- * @param {*} payload - incoming or outgoing payload.
- * @param {string} [encoding] - payload encoding hint.
- * @returns {{hex: ?string, len: ?number}} hex representation and byte length.
- */
-var payloadToHexAndLen = function payloadToHexAndLen(payload) {
-  var encoding = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 'base64';
-  if (payload === null || payload === undefined) {
-    return {
-      hex: null,
-      len: null
-    };
-  }
-  try {
-    var bytes = null;
-    if (typeof payload === 'string') {
-      if (!encoding || encoding === 'base64') {
-        bytes = decodeBase64Bytes(payload);
-      } else {
-        var chars = new Uint8Array(payload.length);
-        for (var i = 0; i < payload.length; i++) {
-          chars[i] = payload.charCodeAt(i) & 0xff;
-        }
-        bytes = chars;
-      }
-    } else if (payload instanceof ArrayBuffer) {
-      bytes = new Uint8Array(payload);
-    } else if (ArrayBuffer.isView(payload)) {
-      bytes = new Uint8Array(payload.buffer, payload.byteOffset, payload.byteLength);
-    } else if (Array.isArray(payload)) {
-      bytes = new Uint8Array(payload);
-    }
-    if (!bytes) {
-      return {
-        hex: null,
-        len: null
-      };
-    }
-    return {
-      hex: bytesToHex(bytes),
-      len: bytes.length
-    };
-  } catch (err) {
-    return {
-      hex: null,
-      len: null
-    };
-  }
-};
-var formatError = function formatError(err) {
-  if (err === null || err === undefined) return null;
-  if (typeof err === 'string') return err;
-  if (_typeof$2(err) === 'object') {
-    if (err.message) {
-      return err.name ? "".concat(err.name, ": ").concat(err.message) : String(err.message);
-    }
-    if (err.name) {
-      return String(err.name);
-    }
-  }
-  return String(err);
-};
-var computeRttStats = function computeRttStats(values) {
-  if (values.length === 0) {
-    return null;
-  }
-  var sorted = values.slice().sort(function (a, b) {
-    return a - b;
-  });
-  var sum = 0;
-  for (var i = 0; i < sorted.length; i++) {
-    sum += sorted[i];
-  }
-  var p50Index = Math.min(sorted.length - 1, Math.max(0, Math.ceil(0.5 * sorted.length) - 1));
-  var p95Index = Math.min(sorted.length - 1, Math.max(0, Math.ceil(0.95 * sorted.length) - 1));
-  return {
-    count: sorted.length,
-    avgMs: round2(sum / sorted.length),
-    p50Ms: round2(sorted[p50Index]),
-    p95Ms: round2(sorted[p95Index]),
-    maxMs: round2(sorted[sorted.length - 1])
-  };
-};
-
-/**
- * Ring-buffer telemetry store for browser-side BLE/Serial transport tracing.
- */
-var DebugTraceStore = /*#__PURE__*/function () {
-  /**
-   * @param {object} [options] - configuration options.
-   * @param {number} [options.maxEntries=2000] - maximum ring-buffer capacity.
-   * @param {function(): number} [options.now] - high-resolution clock function in ms.
-   * @param {?string} [options.route] - transport route name ('ble' | 'serial').
-   */
-  function DebugTraceStore() {
-    var options = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
-    _classCallCheck$1(this, DebugTraceStore);
-    this.maxEntries = options.maxEntries > 0 ? options.maxEntries : DEFAULT_MAX_ENTRIES;
-    this._now = typeof options.now === 'function' ? options.now : defaultNow;
-    this._route = options.route || null;
-    this._entries = [];
-    this._droppedEntries = 0;
-    this._seq = 0;
-    this._maxInFlight = 0;
-  }
-
-  /**
-   * Append an operation record to the ring buffer.
-   * @param {object} data - telemetry fields.
-   * @returns {object} stored entry object.
-   */
-  return _createClass$1(DebugTraceStore, [{
-    key: "record",
-    value: function record(data) {
-      this._seq += 1;
-      var inFlightCount = typeof data.inFlightCount === 'number' ? data.inFlightCount : 0;
-      if (inFlightCount > this._maxInFlight) {
-        this._maxInFlight = inFlightCount;
-      }
-      var route = data.route || this._route || null;
-      if (route) {
-        this._route = route;
-      }
-      var entry = {
-        seq: this._seq,
-        ts: typeof data.ts === 'number' ? round2(data.ts) : round2(this._now()),
-        wallTs: typeof data.wallTs === 'number' ? data.wallTs : Date.now(),
-        route: route,
-        op: data.op,
-        ch: data.ch === undefined ? null : data.ch,
-        rttMs: typeof data.rttMs === 'number' ? round2(data.rttMs) : null,
-        payloadHex: data.payloadHex === undefined ? null : data.payloadHex,
-        payloadLen: typeof data.payloadLen === 'number' ? data.payloadLen : null,
-        bleBusyAtStart: data.bleBusyAtStart === undefined ? null : data.bleBusyAtStart,
-        inFlightCount: inFlightCount,
-        contention: inFlightCount > 1,
-        error: data.error === undefined ? null : data.error
-      };
-      this._entries.push(entry);
-      if (this._entries.length > this.maxEntries) {
-        this._entries.shift();
-        this._droppedEntries += 1;
-      }
-      return entry;
-    }
-
-    /**
-     * Return buffered trace entries, optionally filtered.
-     * @param {object} [filter] - optional filter criteria.
-     * @param {string} [filter.op] - filter by operation name.
-     * @param {string} [filter.ch] - filter by characteristic short name.
-     * @param {boolean} [filter.errorsOnly] - keep only entries with errors.
-     * @param {boolean} [filter.contentionOnly] - keep only entries with inFlightCount > 1.
-     * @param {number} [filter.limit] - keep only the trailing N entries.
-     * @returns {Array<object>} shallow-copied trace entries.
-     */
-  }, {
-    key: "getEntries",
-    value: function getEntries() {
-      var filter = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
-      var result = [];
-      for (var i = 0; i < this._entries.length; i++) {
-        var entry = this._entries[i];
-        if (filter.op && entry.op !== filter.op) continue;
-        if (filter.ch && entry.ch !== filter.ch) continue;
-        if (filter.errorsOnly && !entry.error) continue;
-        if (filter.contentionOnly && !entry.contention) continue;
-        result.push(_objectSpread({}, entry));
-      }
-      if (typeof filter.limit === 'number' && filter.limit >= 0) {
-        return filter.limit === 0 ? [] : result.slice(-filter.limit);
-      }
-      return result;
-    }
-
-    /**
-     * Compute aggregate summary metrics over buffered entries.
-     * @returns {object} summary metrics.
-     */
-  }, {
-    key: "getSummary",
-    value: function getSummary() {
-      var countsByOp = {};
-      var countsByCh = {};
-      var rttValuesByOp = {};
-      var rttValuesByCh = {};
-      var errors = [];
-      var contentionCount = 0;
-      var maxInFlight = this._maxInFlight;
-      for (var i = 0; i < this._entries.length; i++) {
-        var e = this._entries[i];
-        countsByOp[e.op] = (countsByOp[e.op] || 0) + 1;
-        if (e.ch) {
-          countsByCh[e.ch] = (countsByCh[e.ch] || 0) + 1;
-        }
-        if (typeof e.rttMs === 'number') {
-          if (!rttValuesByOp[e.op]) rttValuesByOp[e.op] = [];
-          rttValuesByOp[e.op].push(e.rttMs);
-          if (e.ch) {
-            if (!rttValuesByCh[e.ch]) rttValuesByCh[e.ch] = [];
-            rttValuesByCh[e.ch].push(e.rttMs);
-          }
-        }
-        if (e.contention) {
-          contentionCount += 1;
-        }
-        if (e.inFlightCount > maxInFlight) {
-          maxInFlight = e.inFlightCount;
-        }
-        if (e.error) {
-          errors.push(_objectSpread({}, e));
-        }
-      }
-      var rttByOp = {};
-      var opKeys = Object.keys(rttValuesByOp);
-      for (var _i = 0; _i < opKeys.length; _i++) {
-        var k = opKeys[_i];
-        rttByOp[k] = computeRttStats(rttValuesByOp[k]);
-      }
-      var rttByCh = {};
-      var chKeys = Object.keys(rttValuesByCh);
-      for (var _i2 = 0; _i2 < chKeys.length; _i2++) {
-        var _k = chKeys[_i2];
-        rttByCh[_k] = computeRttStats(rttValuesByCh[_k]);
-      }
-      return {
-        totalEntries: this._entries.length,
-        droppedEntries: this._droppedEntries,
-        route: this._route,
-        countsByOp: countsByOp,
-        countsByCh: countsByCh,
-        rttByOp: rttByOp,
-        rttByCh: rttByCh,
-        contentionCount: contentionCount,
-        maxInFlight: maxInFlight,
-        errorCount: errors.length,
-        recentErrors: errors.slice(-10)
-      };
-    }
-
-    /**
-     * Export buffered trace and summary as a JSON string.
-     * @param {object} [options] - export options.
-     * @param {boolean} [options.download=false] - trigger browser JSON file download.
-     * @param {boolean} [options.copy=false] - copy JSON string to clipboard if available.
-     * @returns {string} formatted JSON string.
-     */
-  }, {
-    key: "exportTrace",
-    value: function exportTrace() {
-      var options = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
-      var payload = {
-        exportedAt: new Date().toISOString(),
-        userAgent: typeof navigator !== 'undefined' && navigator.userAgent || null,
-        summary: this.getSummary(),
-        entries: this.getEntries()
-      };
-      var json = JSON.stringify(payload, null, 2);
-      if (options && options.download === true && typeof document !== 'undefined' && typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
-        var stamp = payload.exportedAt.replace(/[:.]/g, '-');
-        var blob = new Blob([json], {
-          type: 'application/json'
-        });
-        var url = URL.createObjectURL(blob);
-        var anchor = document.createElement('a');
-        anchor.href = url;
-        anchor.download = "mbit-more-trace-".concat(stamp, ".json");
-        document.body.appendChild(anchor);
-        anchor.click();
-        document.body.removeChild(anchor);
-        if (typeof URL.revokeObjectURL === 'function') {
-          URL.revokeObjectURL(url);
-        }
-      }
-      if (options && options.copy === true && typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        navigator.clipboard.writeText(json).catch(function () {
-          return null;
-        });
-      }
-      return json;
-    }
-
-    /**
-     * Clear all stored trace entries and counters.
-     */
-  }, {
-    key: "clear",
-    value: function clear() {
-      this._entries = [];
-      this._droppedEntries = 0;
-      this._seq = 0;
-      this._maxInFlight = 0;
-    }
-  }]);
-}();
-var resolveSharedStore = function resolveSharedStore(options) {
-  if (options.store) {
-    return options.store;
-  }
-  var existing = typeof window !== 'undefined' ? window.__MBIT_MORE_DEBUG__ : null;
-  if (existing && _typeof$2(existing) === 'object' && existing._store instanceof DebugTraceStore) {
-    return existing._store;
-  }
-  var maxEntries = existing && _typeof$2(existing) === 'object' && typeof existing.maxEntries === 'number' ? existing.maxEntries : options.maxEntries;
-  return new DebugTraceStore({
-    maxEntries: maxEntries,
-    now: options.now,
-    route: options.route
-  });
-};
-var exposeGlobalApi = function exposeGlobalApi(store) {
-  if (typeof window === 'undefined') {
-    return;
-  }
-  window.__MBIT_MORE_DEBUG__ = {
-    enabled: true,
-    version: 1,
-    _store: store,
-    getSummary: function getSummary() {
-      return store.getSummary();
-    },
-    getEntries: function getEntries(filter) {
-      return store.getEntries(filter);
-    },
-    exportTrace: function exportTrace(exportOptions) {
-      return store.exportTrace(exportOptions);
-    },
-    clear: function clear() {
-      return store.clear();
-    }
-  };
-};
-
-/**
- * Wrap a BLE or WebSerial transport instance with lightweight telemetry logging.
- * @param {object} transport - underlying transport instance (`BLE` or `WebSerial`).
- * @param {object} [options] - wrapper options.
- * @param {string} [options.route] - transport route ('ble' | 'serial').
- * @param {function(): boolean} [options.getBleBusy] - callback returning current bleBusy flag.
- * @param {DebugTraceStore} [options.store] - optional pre-created trace store.
- * @param {number} [options.maxEntries] - ring-buffer capacity if creating store.
- * @param {function(): number} [options.now] - high-res clock override for tests.
- * @param {boolean} [options.exposeGlobal=true] - whether to attach Console API to window.
- * @returns {object} wrapped transport delegating all 7 BLE/Serial methods.
- */
-var wrapTransport = function wrapTransport(transport) {
-  var options = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
-  if (!transport) {
-    return transport;
-  }
-  var store = resolveSharedStore(options);
-  if (options.exposeGlobal !== false) {
-    exposeGlobalApi(store);
-  }
-  var now = typeof options.now === 'function' ? options.now : store._now;
-  var getBleBusy = typeof options.getBleBusy === 'function' ? options.getBleBusy : null;
-  var route = options.route || null;
-  var inFlightCount = 0;
-  var currentBleBusy = function currentBleBusy() {
-    return getBleBusy ? Boolean(getBleBusy()) : null;
-  };
-  return {
-    connectPeripheral: function connectPeripheral(id) {
-      var startTs = now();
-      var entry = store.record({
-        ts: startTs,
-        route: route,
-        op: 'connect',
-        ch: null,
-        rttMs: null,
-        payloadHex: null,
-        payloadLen: null,
-        bleBusyAtStart: currentBleBusy(),
-        inFlightCount: inFlightCount,
-        error: null
-      });
-      var result;
-      try {
-        result = transport.connectPeripheral(id);
-      } catch (err) {
-        entry.rttMs = round2(now() - startTs);
-        entry.error = formatError(err);
-        throw err;
-      }
-      if (result && typeof result.then === 'function') {
-        return result.then(function (value) {
-          entry.rttMs = round2(now() - startTs);
-          return value;
-        }, function (err) {
-          entry.rttMs = round2(now() - startTs);
-          entry.error = formatError(err);
-          throw err;
-        });
-      }
-      entry.rttMs = round2(now() - startTs);
-      return result;
-    },
-    disconnect: function disconnect() {
-      var startTs = now();
-      var entry = store.record({
-        ts: startTs,
-        route: route,
-        op: 'disconnect',
-        ch: null,
-        rttMs: null,
-        payloadHex: null,
-        payloadLen: null,
-        bleBusyAtStart: currentBleBusy(),
-        inFlightCount: inFlightCount,
-        error: null
-      });
-      try {
-        var result = transport.disconnect();
-        entry.rttMs = round2(now() - startTs);
-        return result;
-      } catch (err) {
-        entry.rttMs = round2(now() - startTs);
-        entry.error = formatError(err);
-        throw err;
-      }
-    },
-    isConnected: function isConnected() {
-      return transport.isConnected();
-    },
-    read: function read(serviceId, characteristicId, optStartNotifications, onCharacteristicChanged) {
-      var startTs = now();
-      var bleBusyAtStart = currentBleBusy();
-      inFlightCount += 1;
-      var entry = store.record({
-        ts: startTs,
-        route: route,
-        op: 'read',
-        ch: resolveCharacteristicName(characteristicId),
-        rttMs: null,
-        payloadHex: null,
-        payloadLen: null,
-        bleBusyAtStart: bleBusyAtStart,
-        inFlightCount: inFlightCount,
-        error: null
-      });
-      var settled = false;
-      var finishSuccess = function finishSuccess(result) {
-        if (!settled) {
-          settled = true;
-          inFlightCount = Math.max(0, inFlightCount - 1);
-          entry.rttMs = round2(now() - startTs);
-          if (result && result.message !== undefined) {
-            var parsed = payloadToHexAndLen(result.message, 'base64');
-            entry.payloadHex = parsed.hex;
-            entry.payloadLen = parsed.len;
-          }
-        }
-        return result;
-      };
-      var finishError = function finishError(err) {
-        if (!settled) {
-          settled = true;
-          inFlightCount = Math.max(0, inFlightCount - 1);
-          entry.rttMs = round2(now() - startTs);
-          entry.error = formatError(err);
-        }
-        throw err;
-      };
-      var resultPromise;
-      try {
-        resultPromise = transport.read(serviceId, characteristicId, optStartNotifications, onCharacteristicChanged);
-      } catch (syncErr) {
-        finishError(syncErr);
-      }
-      return Promise.resolve(resultPromise).then(finishSuccess, finishError);
-    },
-    write: function write(serviceId, characteristicId, message, encoding, withResponse) {
-      var startTs = now();
-      var bleBusyAtStart = currentBleBusy();
-      var parsed = payloadToHexAndLen(message, encoding);
-      inFlightCount += 1;
-      var entry = store.record({
-        ts: startTs,
-        route: route,
-        op: 'write',
-        ch: resolveCharacteristicName(characteristicId),
-        rttMs: null,
-        payloadHex: parsed.hex,
-        payloadLen: parsed.len,
-        bleBusyAtStart: bleBusyAtStart,
-        inFlightCount: inFlightCount,
-        error: null
-      });
-      var settled = false;
-      var finishSuccess = function finishSuccess(result) {
-        if (!settled) {
-          settled = true;
-          inFlightCount = Math.max(0, inFlightCount - 1);
-          entry.rttMs = round2(now() - startTs);
-        }
-        return result;
-      };
-      var finishError = function finishError(err) {
-        if (!settled) {
-          settled = true;
-          inFlightCount = Math.max(0, inFlightCount - 1);
-          entry.rttMs = round2(now() - startTs);
-          entry.error = formatError(err);
-        }
-        throw err;
-      };
-      var resultPromise;
-      try {
-        resultPromise = transport.write(serviceId, characteristicId, message, encoding, withResponse);
-      } catch (syncErr) {
-        finishError(syncErr);
-      }
-      return Promise.resolve(resultPromise).then(finishSuccess, finishError);
-    },
-    startNotifications: function startNotifications(serviceId, characteristicId, onCharacteristicChanged) {
-      var startTs = now();
-      var chName = resolveCharacteristicName(characteristicId);
-      var startEntry = store.record({
-        ts: startTs,
-        route: route,
-        op: 'startNotifications',
-        ch: chName,
-        rttMs: null,
-        payloadHex: null,
-        payloadLen: null,
-        bleBusyAtStart: currentBleBusy(),
-        inFlightCount: inFlightCount,
-        error: null
-      });
-      var wrappedCallback = typeof onCharacteristicChanged === 'function' ? function (msg) {
-        var parsed = payloadToHexAndLen(msg, 'base64');
-        var notifyEntry = store.record({
-          route: route,
-          op: 'notify',
-          ch: chName,
-          rttMs: null,
-          payloadHex: parsed.hex,
-          payloadLen: parsed.len,
-          bleBusyAtStart: currentBleBusy(),
-          inFlightCount: inFlightCount,
-          error: null
-        });
-        try {
-          return onCharacteristicChanged(msg);
-        } catch (err) {
-          notifyEntry.error = formatError(err);
-          throw err;
-        }
-      } : onCharacteristicChanged;
-      var result;
-      try {
-        result = transport.startNotifications(serviceId, characteristicId, wrappedCallback);
-      } catch (err) {
-        startEntry.rttMs = round2(now() - startTs);
-        startEntry.error = formatError(err);
-        throw err;
-      }
-      if (result && typeof result.then === 'function') {
-        return result.then(function (value) {
-          startEntry.rttMs = round2(now() - startTs);
-          return value;
-        }, function (err) {
-          startEntry.rttMs = round2(now() - startTs);
-          startEntry.error = formatError(err);
-          throw err;
-        });
-      }
-      startEntry.rttMs = round2(now() - startTs);
-      return result;
-    },
-    handleDisconnectError: function handleDisconnectError(error) {
-      store.record({
-        route: route,
-        op: 'disconnectError',
-        ch: null,
-        rttMs: null,
-        payloadHex: null,
-        payloadLen: null,
-        bleBusyAtStart: currentBleBusy(),
-        inFlightCount: inFlightCount,
-        error: formatError(error)
-      });
-      return transport.handleDisconnectError(error);
-    }
-  };
-};
-
-/**
- * Wrap the transport only when debug telemetry is enabled; otherwise return it unchanged.
- * @param {object} transport - underlying transport instance.
- * @param {object} [options] - wrapper options passed to wrapTransport.
- * @returns {object} original transport or wrapped transport.
- */
-var wrapTransportIfDebug = function wrapTransportIfDebug(transport) {
-  var options = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
-  if (!isDebugEnabled()) {
-    return transport;
-  }
-  return wrapTransport(transport, options);
-};
-
 var uint8ArrayToBase64 = function uint8ArrayToBase64(array) {
   return window.btoa(String.fromCharCode.apply(String, _toConsumableArray$1(array)));
 };
@@ -6484,13 +5790,12 @@ var MicrobitMore = /*#__PURE__*/function () {
     /**
      * Update data of the analog input.
      * @param {number} pinIndex - index of the pin to get value.
-     * Reads the pin when BLE is idle and resolves the new value.
-     * Resolves the cached value when BLE is busy, without waiting.
-     * @return {Promise<number>} a Promise that resolves the analog value of the pin.
+     * @param {object} util - utility object provided by the runtime.
+     * @return {?Promise} a Promise that resolves value of analog input or undefined if this process was yield.
      */
   }, {
     key: "readAnalogIn",
-    value: function readAnalogIn(pinIndex) {
+    value: function readAnalogIn(pinIndex, util) {
       var _this3 = this;
       if (!this.isConnected()) {
         return Promise.resolve(0);
@@ -6498,30 +5803,30 @@ var MicrobitMore = /*#__PURE__*/function () {
       if (Date.now() - this.analogInLastUpdated[pinIndex] < this.analogInUpdateInterval) {
         return Promise.resolve(this.analogValue[pinIndex]);
       }
-      // Analog reporters must not wait for BLE access. Returning the cached
-      // value keeps a continuously running reporter from starving output
-      // commands such as servo and motor control.
-      if (this.bleBusy) return Promise.resolve(this.analogValue[pinIndex]);
+      if (this.bleBusy) {
+        this.bleAccessWaiting = true;
+        if (util) util.yield(); // re-try this call after a while.
+        return; // Do not return Promise.resolve() to re-try.
+      }
       this.bleBusy = true;
       this.bleBusyTimeoutID = window.setTimeout(function () {
         _this3.bleBusy = false;
+        _this3.bleAccessWaiting = false;
       }, 1000);
-      return this._ble.read(MM_SERVICE.ID, MM_SERVICE.ANALOG_IN_CH[pinIndex], false).then(function (result) {
-        if (!result) return;
-        var data = base64ToUint8Array(result.message);
-        var dataView = new DataView(data.buffer, 0);
-        _this3.analogValue[pinIndex] = dataView.getUint16(0, true);
-        _this3.analogInLastUpdated[pinIndex] = Date.now();
-      }).catch(function (err) {
-        return _this3._ble.handleDisconnectError(err);
-      }).finally(function () {
-        window.clearTimeout(_this3.bleBusyTimeoutID);
-        _this3.bleBusy = false;
-        // Do not clear bleAccessWaiting here. If an output command
-        // arrived during this read, startUpdater must keep yielding
-        // until that command has been retried.
-      }).then(function () {
-        return _this3.analogValue[pinIndex];
+      return new Promise(function (resolve) {
+        return _this3._ble.read(MM_SERVICE.ID, MM_SERVICE.ANALOG_IN_CH[pinIndex], false).then(function (result) {
+          window.clearTimeout(_this3.bleBusyTimeoutID);
+          _this3.bleBusy = false;
+          _this3.bleAccessWaiting = false;
+          if (!result) {
+            return resolve(_this3.analogValue[pinIndex]);
+          }
+          var data = base64ToUint8Array(result.message);
+          var dataView = new DataView(data.buffer, 0);
+          _this3.analogValue[pinIndex] = dataView.getUint16(0, true);
+          _this3.analogInLastUpdated[pinIndex] = Date.now();
+          resolve(_this3.analogValue[pinIndex]);
+        });
       });
     }
 
@@ -6773,21 +6078,14 @@ var MicrobitMore = /*#__PURE__*/function () {
   }, {
     key: "scanBLE",
     value: function scanBLE() {
-      var _this7 = this;
       var connectorClass = BLE;
-      var ble = new connectorClass(this.runtime, this._extensionId, {
+      this._ble = new connectorClass(this.runtime, this._extensionId, {
         filters: [{
           namePrefix: 'BBC micro:bit'
         }, {
           services: [MM_SERVICE.ID]
         }]
       }, this._onConnect, this.onDisconnect);
-      this._ble = wrapTransportIfDebug(ble, {
-        route: 'ble',
-        getBleBusy: function getBleBusy() {
-          return _this7.bleBusy;
-        }
-      });
     }
 
     /**
@@ -6796,19 +6094,12 @@ var MicrobitMore = /*#__PURE__*/function () {
   }, {
     key: "scanSerial",
     value: function scanSerial() {
-      var _this8 = this;
-      var serial = new WebSerial(this.runtime, this._extensionId, {
+      this._ble = new WebSerial(this.runtime, this._extensionId, {
         filters: [{
           usbVendorId: 0x0d28,
           usbProductId: 0x0204
         }]
       }, this._onConnect, this.onDisconnect);
-      this._ble = wrapTransportIfDebug(serial, {
-        route: 'serial',
-        getBleBusy: function getBleBusy() {
-          return _this8.bleBusy;
-        }
-      });
     }
 
     /**
@@ -6904,13 +6195,13 @@ var MicrobitMore = /*#__PURE__*/function () {
   }, {
     key: "sendCommand",
     value: function sendCommand(command) {
-      var _this9 = this;
+      var _this7 = this;
       var data = uint8ArrayToBase64(new Uint8Array([command.id].concat(_toConsumableArray$1(command.message))));
       return new Promise(function (resolve) {
-        _this9._ble.write(MM_SERVICE.ID, MM_SERVICE.COMMAND_CH, data, 'base64', false);
+        _this7._ble.write(MM_SERVICE.ID, MM_SERVICE.COMMAND_CH, data, 'base64', false);
         setTimeout(function () {
           return resolve();
-        }, _this9.sendCommandInterval);
+        }, _this7.sendCommandInterval);
       });
     }
 
@@ -6923,7 +6214,7 @@ var MicrobitMore = /*#__PURE__*/function () {
   }, {
     key: "sendCommandSet",
     value: function sendCommandSet(commands, util) {
-      var _this0 = this;
+      var _this8 = this;
       if (!this.isConnected()) return Promise.resolve();
       if (this.bleBusy) {
         this.bleAccessWaiting = true;
@@ -6931,7 +6222,7 @@ var MicrobitMore = /*#__PURE__*/function () {
           util.yield(); // re-try this call after a while.
         } else {
           setTimeout(function () {
-            return _this0.sendCommandSet(commands, util);
+            return _this8.sendCommandSet(commands, util);
           }, 1);
         }
         return; // Do not return Promise.resolve() to re-try.
@@ -6939,21 +6230,21 @@ var MicrobitMore = /*#__PURE__*/function () {
       this.bleBusy = true;
       // Clear busy and BLE access waiting flag when the scratch-link does not respond.
       this.bleBusyTimeoutID = window.setTimeout(function () {
-        _this0.bleBusy = false;
-        _this0.bleAccessWaiting = false;
+        _this8.bleBusy = false;
+        _this8.bleAccessWaiting = false;
       }, 1000);
       return new Promise(function (resolve) {
         commands.reduce(function (acc, cur) {
           return acc.then(function () {
-            return _this0.sendCommand(cur);
+            return _this8.sendCommand(cur);
           });
         }, Promise.resolve()).then(function () {
-          window.clearTimeout(_this0.bleBusyTimeoutID);
+          window.clearTimeout(_this8.bleBusyTimeoutID);
         }).catch(function (err) {
-          _this0._ble.handleDisconnectError(err);
+          _this8._ble.handleDisconnectError(err);
         }).finally(function () {
-          _this0.bleBusy = false;
-          _this0.bleAccessWaiting = false;
+          _this8.bleBusy = false;
+          _this8.bleAccessWaiting = false;
           resolve();
         });
       });
@@ -6965,35 +6256,35 @@ var MicrobitMore = /*#__PURE__*/function () {
   }, {
     key: "_onConnect",
     value: function _onConnect() {
-      var _this1 = this;
+      var _this9 = this;
       this._ble.read(MM_SERVICE.ID, MM_SERVICE.COMMAND_CH, false).then(function (result) {
         if (!result) {
           throw new Error('Config is not readable');
         }
         var data = base64ToUint8Array(result.message);
         var dataView = new DataView(data.buffer, 0);
-        _this1.hardware = dataView.getUint8(0);
-        _this1.protocol = dataView.getUint8(1);
-        _this1.route = dataView.getUint8(2);
-        _this1._ble.startNotifications(MM_SERVICE.ID, MM_SERVICE.ACTION_EVENT_CH, _this1.onNotify);
-        _this1._ble.startNotifications(MM_SERVICE.ID, MM_SERVICE.PIN_EVENT_CH, _this1.onNotify);
-        if (_this1.hardware === MbitMoreHardwareVersion.MICROBIT_V1) {
-          _this1.microbitUpdateInterval = 100; // milliseconds
+        _this9.hardware = dataView.getUint8(0);
+        _this9.protocol = dataView.getUint8(1);
+        _this9.route = dataView.getUint8(2);
+        _this9._ble.startNotifications(MM_SERVICE.ID, MM_SERVICE.ACTION_EVENT_CH, _this9.onNotify);
+        _this9._ble.startNotifications(MM_SERVICE.ID, MM_SERVICE.PIN_EVENT_CH, _this9.onNotify);
+        if (_this9.hardware === MbitMoreHardwareVersion.MICROBIT_V1) {
+          _this9.microbitUpdateInterval = 100; // milliseconds
         } else {
-          _this1._ble.startNotifications(MM_SERVICE.ID, MM_SERVICE.MESSAGE_CH, _this1.onNotify);
-          _this1.microbitUpdateInterval = 50; // milliseconds
+          _this9._ble.startNotifications(MM_SERVICE.ID, MM_SERVICE.MESSAGE_CH, _this9.onNotify);
+          _this9.microbitUpdateInterval = 50; // milliseconds
         }
-        if (_this1.route === CommunicationRoute.SERIAL) {
-          _this1.sendCommandInterval = 100; // milliseconds
+        if (_this9.route === CommunicationRoute.SERIAL) {
+          _this9.sendCommandInterval = 100; // milliseconds
         } else {
-          _this1.sendCommandInterval = 30; // milliseconds
+          _this9.sendCommandInterval = 30; // milliseconds
         }
-        _this1.initConfig();
-        _this1.bleBusy = false;
-        _this1.startUpdater();
-        _this1.resetConnectionTimeout();
+        _this9.initConfig();
+        _this9.bleBusy = false;
+        _this9.startUpdater();
+        _this9.resetConnectionTimeout();
       }).catch(function (err) {
-        return _this1._ble.handleDisconnectError(err);
+        return _this9._ble.handleDisconnectError(err);
       });
     }
 
@@ -7057,10 +6348,10 @@ var MicrobitMore = /*#__PURE__*/function () {
   }, {
     key: "resetConnectionTimeout",
     value: function resetConnectionTimeout() {
-      var _this10 = this;
+      var _this0 = this;
       if (this._timeoutID) window.clearTimeout(this._timeoutID);
       this._timeoutID = window.setTimeout(function () {
-        return _this10._ble.handleDisconnectError(BLEDataStoppedError);
+        return _this0._ble.handleDisconnectError(BLEDataStoppedError);
       }, BLETimeout);
     }
 
@@ -7124,7 +6415,7 @@ var MicrobitMore = /*#__PURE__*/function () {
   }, {
     key: "configTouchPin",
     value: function configTouchPin(pinIndex, util) {
-      var _this11 = this;
+      var _this1 = this;
       if (!this.isConnected()) {
         return Promise.resolve();
       }
@@ -7137,7 +6428,7 @@ var MicrobitMore = /*#__PURE__*/function () {
       }], util);
       if (sendPromise) {
         return sendPromise.then(function () {
-          _this11.config.pinMode[pinIndex] = MbitMorePinMode.TOUCH;
+          _this1.config.pinMode[pinIndex] = MbitMorePinMode.TOUCH;
         });
       }
       return;
