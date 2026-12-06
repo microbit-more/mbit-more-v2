@@ -26,6 +26,11 @@ const SERIAL_CH_ID = {
 const SFD = 0xFF;
 
 /**
+ * Maximum valid payload length in a serial frame (matches MM_CH_BUFFER_SIZE_NOTIFY = 20).
+ */
+const MAX_VALUE_LENGTH = 20;
+
+/**
  * Request type in data frame.
  */
 const ChRequest = {
@@ -44,6 +49,80 @@ const ChResponse = {
     WRITE_RESPONSE: 0x11,
     NOTIFY: 0x21
 };
+
+const VALID_RESPONSE_TYPES = new Set([
+    ChResponse.READ,
+    ChResponse.WRITE_RESPONSE,
+    ChResponse.NOTIFY
+]);
+
+const VALID_CH_IDS = new Set(Object.values(SERIAL_CH_ID));
+
+/**
+ * Stream transformer that parses Microbit More serial frames into {ch, data} objects.
+ */
+class ChValueTransformer {
+    constructor () {
+        // A container for holding stream data until a new frame.
+        this.chunks = [];
+    }
+
+    transform (chunk, controller) {
+        // Append new chunks to existing chunks.
+        this.chunks = this.chunks.concat(Array.from(chunk));
+        while (this.chunks.length > 0) {
+            // Skip until SFD occurred
+            const frameStart = this.chunks.findIndex(element => element === SFD);
+            if (frameStart === -1) {
+                this.chunks = [];
+                break;
+            }
+            if (frameStart > 0) {
+                this.chunks = this.chunks.slice(frameStart);
+            }
+            // Read header
+            if (this.chunks.length < 5) {
+                break;
+            }
+            const type = this.chunks[1];
+            if (!VALID_RESPONSE_TYPES.has(type)) {
+                this.chunks.shift(); // Discard false SFD and re-sync
+                continue;
+            }
+            const ch = (this.chunks[2] << 8) | this.chunks[3];
+            if (!VALID_CH_IDS.has(ch)) {
+                this.chunks.shift();
+                continue;
+            }
+            const valueLength = this.chunks[4];
+            if (valueLength > MAX_VALUE_LENGTH) {
+                this.chunks.shift();
+                continue;
+            }
+            const frameEnd = 5 + valueLength;
+            if (this.chunks.length < (frameEnd + 1)) {
+                break;
+            }
+            // Checksum
+            const checksum = this.chunks
+                .slice(0, frameEnd)
+                .reduce((acc, cur) => acc + cur, 0) % 0xFF;
+            if (checksum === this.chunks[frameEnd]) {
+                const value = new Uint8Array(this.chunks.slice(5, frameEnd));
+                this.chunks.splice(0, frameEnd + 1);
+                controller.enqueue({ch: ch, data: {type: type, value: value}});
+            } else {
+                this.chunks.shift(); // Remove bad SFD and re-sync
+            }
+        }
+    }
+
+    flush (controller) {
+        // When the stream is closed, delete any remaining chunks.
+        this.chunks = [];
+        controller.terminate();
+    }
+}
 
 /**
  * Class to communicate with device via USB serial-port using Web Serial API.
@@ -91,6 +170,15 @@ class WebSerial {
          */
         this.notifyListeners = {};
 
+        this.reader = null;
+        this.writer = null;
+        this.readableStreamClosed = null;
+        this.dataReceiving = null;
+        this._writeChain = Promise.resolve();
+        this._onPortDisconnect = event => {
+            this.onDisconnected(event);
+        };
+
         this.requestPeripheral();
     }
 
@@ -124,59 +212,9 @@ class WebSerial {
         if (!this.port) {
             throw new Error('device is not chosen');
         }
-        class ChValueTransformer {
-            constructor () {
-                // A container for holding stream data until a new frame.
-                this.chunks = [];
-            }
-
-            transform (chunk, controller) {
-                // Append new chunks to existing chunks.
-                this.chunks = this.chunks.concat(Array.from(chunk));
-                // Split chunks into {ch: {type: value}.
-                // Skip until SFD occurred
-                const frameStart = this.chunks.findIndex(element => element === SFD);
-                if (frameStart === -1) {
-                    this.chunks = [];
-                    return;
-                }
-                this.chunks = this.chunks.slice(frameStart);
-                // Read header
-                if (this.chunks.length < 5) {
-                    return;
-                }
-                const type = this.chunks[1];
-                if (type > ChResponse.NOTIFY) {
-                    this.chunks = []; // remove all until SFD + valid type
-                    return;
-                }
-                const ch = (this.chunks[2] << 8) | this.chunks[3];
-                const valueLength = this.chunks[4];
-                const frameEnd = 5 + valueLength;
-                if (this.chunks.length < (frameEnd + 1)) {
-                    return;
-                }
-                const value = this.chunks.slice(5, frameEnd);
-                // Checksum
-                const checksum = this.chunks.slice(0, frameEnd).reduce((acc, cur) => acc + cur) % 0xFF;
-                if (checksum === this.chunks[frameEnd]) {
-                    // Received successfully
-                    this.chunks.splice(0, frameEnd + 1);
-                    controller.enqueue({ch: ch, data: {type: type, value: value}});
-                } else {
-                    // Error occurred
-                    // log.debug(this.chunks); // debug
-                    this.chunks.shift(); // Remove current SFD
-                    return;
-                }
-            }
-
-            flush (controller) {
-                // When the stream is closed, delete any remaining chunks.
-                controller.terminate();
-            }
-        }
-        this.port.open(this._serialOptions)
+        this.chValues = {};
+        this._writeChain = Promise.resolve();
+        return this.port.open(this._serialOptions)
             .then(() => {
                 log.log(`SerialPort: open`);
                 this.state = 'open';
@@ -185,13 +223,13 @@ class WebSerial {
                 const chValueTransformStream = new TransformStream(new ChValueTransformer());
                 this.readableStreamClosed = this.port.readable.pipeTo(chValueTransformStream.writable);
                 this.reader = chValueTransformStream.readable.getReader();
-                this.port.addEventListener('disconnect',
-                    event => {
-                        this.onDisconnected(event);
-                    });
+                this.port.addEventListener('disconnect', this._onPortDisconnect);
                 this._runtime.emit(this._runtime.constructor.PERIPHERAL_CONNECTED);
                 this._connectCallback();
                 this.startReceiving();
+            })
+            .catch(err => {
+                this._handleRequestError(err);
             });
     }
 
@@ -204,16 +242,48 @@ class WebSerial {
         if (this.state !== 'open') return;
         this.state = 'closing';
         this.stopReceiving();
-        await this.reader.cancel();
-        await this.readableStreamClosed.catch(() => { /* Ignore the error */ });
-        this.writer.close();
-        await this.writer.closed;
-        await this.port.close();
-        this.state = 'close';
-        this.reader = null;
-        this.writer = null;
-        this.port = null;
-        this._runtime.emit(this._runtime.constructor.PERIPHERAL_DISCONNECTED);
+        const settleWithin = (promise, ms = 50) => {
+            if (!promise) return Promise.resolve();
+            let timerId;
+            return Promise.race([
+                Promise.resolve(promise).catch(() => {}),
+                new Promise(resolve => {
+                    timerId = setTimeout(resolve, ms);
+                })
+            ]).finally(() => {
+                clearTimeout(timerId);
+            });
+        };
+        try {
+            if (this.reader) {
+                await settleWithin(this.reader.cancel());
+            }
+            if (this.readableStreamClosed) {
+                await settleWithin(this.readableStreamClosed);
+            }
+            if (this.writer) {
+                await settleWithin(this.writer.close());
+                if (this.writer.closed) {
+                    await settleWithin(this.writer.closed);
+                }
+            }
+            if (this.port) {
+                if (typeof this.port.removeEventListener === 'function') {
+                    this.port.removeEventListener('disconnect', this._onPortDisconnect);
+                }
+                await settleWithin(this.port.close());
+            }
+        } finally {
+            this.state = 'close';
+            this.reader = null;
+            this.writer = null;
+            this.readableStreamClosed = null;
+            this.port = null;
+            this.chValues = {};
+            this.notifyListeners = {};
+            this._writeChain = Promise.resolve();
+            this._runtime.emit(this._runtime.constructor.PERIPHERAL_DISCONNECTED);
+        }
     }
 
     /**
@@ -228,11 +298,17 @@ class WebSerial {
      * @returns {Promise} - a Promise which will resolve when read next data
      */
     receiveData () {
+        if (!this.reader) {
+            return Promise.resolve(true);
+        }
         return this.reader.read()
             .then(result => {
                 const {value, done} = result;
                 if (done) {
-                    this.reader.releaseLock();
+                    if (this.reader && typeof this.reader.releaseLock === 'function') {
+                        this.reader.releaseLock();
+                    }
+                    return true;
                 }
                 if (value) {
                     const data = value.data;
@@ -242,12 +318,17 @@ class WebSerial {
                     }
                     this.chValues[ch][data.type] = data.value;
                     if (data.type === ChResponse.NOTIFY) {
-                        if (ch in this.notifyListeners) {
-                            this.notifyListeners[ch](uint8ArrayToBase64(data.value));
+                        const listener = this.notifyListeners[ch];
+                        if (typeof listener === 'function') {
+                            try {
+                                listener(uint8ArrayToBase64(data.value));
+                            } catch (err) {
+                                log.debug(err);
+                            }
                         }
                     }
-                    // log.debug({ch: ch, type: data.type, value: data.value});
                 }
+                return false;
             });
     }
 
@@ -258,12 +339,17 @@ class WebSerial {
         this.dataReceiving = window.setTimeout(() => {
             if (this.state !== 'open') return;
             this.receiveData()
-                .then(() => {
+                .then(done => {
+                    if (this.state !== 'open') return;
+                    if (done) {
+                        this.handleDisconnectError(new Error('serial stream closed'));
+                        return;
+                    }
                     // start again
                     this.startReceiving();
                 })
-                .catch(() => {
-                    this.handleDisconnectError();
+                .catch(err => {
+                    this.handleDisconnectError(err);
                 });
         }, this.receivingInterval);
     }
@@ -277,16 +363,29 @@ class WebSerial {
     }
 
     /**
-     * Send data to the device.
+     * Send data to the device (serialized).
      * @param {Uint8Array} data - data to send
      * @returns {Promise} - a Promise which will resolve write process was done
      */
     sendData (data) {
-        return this.writer.ready
-            .then(() => this.writer.write(data))
-            .then(() => new Promise(resolve => {
-                setTimeout(() => resolve(), this.sendDataInterval); // Wait for receiving process in micro:bit
-            }));
+        const run = () => {
+            if (this.state !== 'open' || !this.writer) {
+                return Promise.reject(new Error('port is not opened'));
+            }
+            return this.writer.ready
+                .then(() => {
+                    if (this.state !== 'open' || !this.writer) {
+                        throw new Error('port is not opened');
+                    }
+                    return this.writer.write(data);
+                })
+                .then(() => new Promise(resolve => {
+                    setTimeout(() => resolve(), this.sendDataInterval); // Wait for receiving process in micro:bit
+                }));
+        };
+        const next = this._writeChain.then(run, run);
+        this._writeChain = next.catch(() => {});
+        return next;
     }
 
     /**
@@ -307,7 +406,7 @@ class WebSerial {
         if (this.state !== 'open') {
             return Promise.reject(new Error('port is not opened'));
         }
-        return new Promise(resolve => {
+        return new Promise((resolve, reject) => {
             const dataFrame = new Uint8Array(4);
             dataFrame[0] = SFD;
             dataFrame[1] = ChRequest.READ;
@@ -320,6 +419,9 @@ class WebSerial {
                 .then(() => {
                     const checkInterval = 10;
                     const check = count => {
+                        if (this.state !== 'open') {
+                            return resolve(null);
+                        }
                         const received = this.chValues[ch];
                         if (received && received[ChResponse.READ]) {
                             return resolve({
@@ -335,7 +437,8 @@ class WebSerial {
                         }, checkInterval);
                     };
                     check(50);
-                });
+                })
+                .catch(reject);
         });
     }
 
@@ -356,11 +459,12 @@ class WebSerial {
         ];
         if (constantUpdatingCh.includes(ch)) {
             // Return already received values because rapid repeating requests will make the port freeze.
-            if (!this.chValues[ch]) {
+            const received = this.chValues[ch] && this.chValues[ch][ChResponse.READ];
+            if (!received) {
                 return Promise.resolve(null);
             }
             return Promise.resolve({
-                message: uint8ArrayToBase64(this.chValues[ch][ChResponse.READ])
+                message: uint8ArrayToBase64(received)
             });
         }
         const readRetry = count => new Promise((resolve, reject) => {
@@ -409,7 +513,7 @@ class WebSerial {
         if (this.state !== 'open') {
             return Promise.reject(new Error('port is not opened'));
         }
-        return new Promise(resolve => {
+        return new Promise((resolve, reject) => {
             const header = new Uint8Array(5);
             header[0] = SFD;
             header[1] = withResponse ? ChRequest.WRITE_RESPONSE : ChRequest.WRITE;
@@ -417,12 +521,15 @@ class WebSerial {
             header[3] = ch & 0xFF;
             header[4] = value.length;
             const dataFrame = new Uint8Array([...header, ...value, 0]);
-            dataFrame[dataFrame.length - 1] = dataFrame.reduce((acc, cur) => acc + cur) % 0xFF;
+            dataFrame[dataFrame.length - 1] = dataFrame.reduce((acc, cur) => acc + cur, 0) % 0xFF;
             if (withResponse) {
                 this.sendData(dataFrame)
                     .then(() => {
                         const checkInterval = 10;
                         const check = count => {
+                            if (this.state !== 'open') {
+                                return resolve(false);
+                            }
                             const received = this.chValues[ch];
                             if (received && (received[ChResponse.WRITE_RESPONSE])) {
                                 return resolve(received[ChResponse.WRITE_RESPONSE][0] === 1);
@@ -436,10 +543,12 @@ class WebSerial {
                             }, checkInterval);
                         };
                         check(20);
-                    });
+                    })
+                    .catch(reject);
             } else {
                 this.sendData(dataFrame)
-                    .then(() => resolve(true));
+                    .then(() => resolve(true))
+                    .catch(reject);
             }
         });
     }
@@ -506,7 +615,7 @@ class WebSerial {
         if (this.state !== 'open') return;
 
         this.disconnect()
-            .then(() => {
+            .finally(() => {
                 if (this._resetCallback) {
                     this._resetCallback();
                 }
@@ -534,5 +643,7 @@ class WebSerial {
         this.handleDisconnectError(new Error('device disconnected'));
     }
 }
+
+WebSerial.ChValueTransformer = ChValueTransformer;
 
 module.exports = WebSerial;
