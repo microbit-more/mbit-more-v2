@@ -632,9 +632,10 @@ export class MicrobitMore {
             false
         )
             .then(result => {
-                if (!result) return;
+                if (!result || typeof result.message !== 'string') return;
                 const data = base64ToUint8Array(result.message);
-                const dataView = new DataView(data.buffer, 0);
+                if (data.byteLength < 2) return;
+                const dataView = new DataView(data.buffer, data.byteOffset, data.byteLength);
                 this.analogValue[pinIndex] = dataView.getUint16(0, true);
                 this.analogInLastUpdated[pinIndex] = Date.now();
             })
@@ -1090,11 +1091,14 @@ export class MicrobitMore {
             MM_SERVICE.COMMAND_CH,
             false)
             .then(result => {
-                if (!result) {
+                if (!result || typeof result.message !== 'string') {
                     throw new Error('Config is not readable');
                 }
                 const data = base64ToUint8Array(result.message);
-                const dataView = new DataView(data.buffer, 0);
+                if (data.byteLength < 3) {
+                    throw new Error('Config data is too short');
+                }
+                const dataView = new DataView(data.buffer, data.byteOffset, data.byteLength);
                 this.hardware = dataView.getUint8(0);
                 this.protocol = dataView.getUint8(1);
                 this.route = dataView.getUint8(2);
@@ -1134,18 +1138,32 @@ export class MicrobitMore {
      * @private
      */
     onNotify (msg) {
-        const data = base64ToUint8Array(msg);
-        const dataView = new DataView(data.buffer, 0);
+        if (typeof msg !== 'string' || msg.length === 0) return;
+        let data;
+        try {
+            data = base64ToUint8Array(msg);
+        } catch (err) {
+            return;
+        }
+        if (data.byteLength < 20) return;
+        const dataView = new DataView(data.buffer, data.byteOffset, data.byteLength);
         const dataFormat = dataView.getUint8(19);
+        let handled = false;
         if (dataFormat === MbitMoreDataFormat.ACTION_EVENT) {
             const actionEventType = dataView.getUint8(0);
             if (actionEventType === MbitMoreActionEvent.BUTTON) {
                 const buttonName = MbitMoreButtonID[dataView.getUint16(1, true)];
                 const eventName = MbitMoreButtonEventID[dataView.getUint8(3)];
-                this.buttonEvents[buttonName][eventName] = dataView.getUint32(4, true); // Timestamp
+                if (buttonName && eventName && this.buttonEvents[buttonName]) {
+                    this.buttonEvents[buttonName][eventName] = dataView.getUint32(4, true); // Timestamp
+                    handled = true;
+                }
             } else if (actionEventType === MbitMoreActionEvent.GESTURE) {
                 const gestureName = MbitMoreGestureID[dataView.getUint8(1)];
-                this.gestureEvents[gestureName] = dataView.getUint32(2, true); // Timestamp
+                if (gestureName) {
+                    this.gestureEvents[gestureName] = dataView.getUint32(2, true); // Timestamp
+                    handled = true;
+                }
             }
         } else if (dataFormat === MbitMoreDataFormat.PIN_EVENT) {
             const pinIndex = dataView.getUint8(0);
@@ -1158,6 +1176,7 @@ export class MicrobitMore {
                 value: dataView.getUint32(2, true), // timesamp of the edge or duration of the pulse
                 timestamp: Date.now() // received time
             };
+            handled = true;
         } else if (dataFormat === MbitMoreDataFormat.DATA_NUMBER) {
             const label = new TextDecoder().decode(data.slice(0, 8).filter(char => (char !== 0)));
             this.receivedData[label] =
@@ -1165,15 +1184,19 @@ export class MicrobitMore {
                 content: dataView.getFloat32(8, true),
                 timestamp: Date.now()
             };
+            handled = true;
         } else if (dataFormat === MbitMoreDataFormat.DATA_TEXT) {
             const label = new TextDecoder().decode(data.slice(0, 8).filter(char => (char !== 0)));
             this.receivedData[label] =
             {
-                content: new TextDecoder().decode(data.slice(8, 20).filter(char => (char !== 0))),
+                content: new TextDecoder().decode(data.slice(8, 19).filter(char => (char !== 0))),
                 timestamp: Date.now()
             };
+            handled = true;
         }
-        this.resetConnectionTimeout();
+        if (handled) {
+            this.resetConnectionTimeout();
+        }
     }
 
     /**
