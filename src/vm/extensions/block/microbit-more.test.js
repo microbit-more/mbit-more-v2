@@ -2,6 +2,10 @@
  * @jest-environment jsdom
  */
 
+if (typeof global.TextDecoder === 'undefined') {
+    global.TextDecoder = require('util').TextDecoder;
+}
+
 import {MicrobitMore} from './microbit-more';
 
 // Mock BLE module
@@ -397,6 +401,25 @@ describe('MicrobitMore Connection Logic', () => {
             jest.useFakeTimers();
         });
 
+        test('should handle short COMMAND_CH response (< 3 bytes) as disconnect error', async () => {
+            jest.useRealTimers();
+
+            const shortConfig = btoa(String.fromCharCode(2, 1));
+            mockBLEInstance.read.mockImplementation((serviceId, charId) => {
+                if (charId === '0b500100-607f-4151-9091-7d008d6ffc5c') {
+                    return Promise.resolve({message: shortConfig});
+                }
+                return Promise.resolve(null);
+            });
+
+            microbit._onConnect();
+            await new Promise(resolve => setTimeout(resolve, 10));
+
+            expect(mockBLEInstance.handleDisconnectError).toHaveBeenCalled();
+
+            jest.useFakeTimers();
+        });
+
         test('should initialize config after connection', async () => {
             const initConfigSpy = jest.spyOn(microbit, 'initConfig');
 
@@ -707,7 +730,10 @@ describe('MicrobitMore Connection Logic', () => {
     });
 
     describe('Notifications Handling (onNotify)', () => {
-        test('should process 20-byte ACTION_EVENT button notification', () => {
+        const toBase64 = bytes => btoa(String.fromCharCode(...bytes));
+
+        test('should process 20-byte ACTION_EVENT button notification and reset timeout', () => {
+            const resetTimeoutSpy = jest.spyOn(microbit, 'resetConnectionTimeout');
             const buffer = new ArrayBuffer(20);
             const view = new DataView(buffer);
             // offset 19: dataFormat = ACTION_EVENT (0x12)
@@ -721,11 +747,149 @@ describe('MicrobitMore Connection Logic', () => {
             // offset 4: timestamp
             view.setUint32(4, 1000, true);
 
-            const base64 = btoa(String.fromCharCode(...new Uint8Array(buffer)));
-
-            microbit.onNotify(base64);
+            microbit.onNotify(toBase64(new Uint8Array(buffer)));
 
             expect(microbit.buttonEvents.A.DOWN).toBe(1000);
+            expect(resetTimeoutSpy).toHaveBeenCalledTimes(1);
+        });
+
+        test('should process 20-byte ACTION_EVENT gesture notification', () => {
+            const resetTimeoutSpy = jest.spyOn(microbit, 'resetConnectionTimeout');
+            const buffer = new ArrayBuffer(20);
+            const view = new DataView(buffer);
+            view.setUint8(19, 0x12); // ACTION_EVENT
+            view.setUint8(0, 0x02); // GESTURE
+            view.setUint8(1, 11); // SHAKE
+            view.setUint32(2, 2345, true);
+
+            microbit.onNotify(toBase64(new Uint8Array(buffer)));
+
+            expect(microbit.gestureEvents.SHAKE).toBe(2345);
+            expect(resetTimeoutSpy).toHaveBeenCalledTimes(1);
+        });
+
+        test('should process 20-byte PIN_EVENT notification', () => {
+            const resetTimeoutSpy = jest.spyOn(microbit, 'resetConnectionTimeout');
+            const buffer = new ArrayBuffer(20);
+            const view = new DataView(buffer);
+            view.setUint8(19, 0x11); // PIN_EVENT
+            view.setUint8(0, 0); // P0
+            view.setUint8(1, 2); // RISE
+            view.setUint32(2, 9876, true);
+
+            microbit.onNotify(toBase64(new Uint8Array(buffer)));
+
+            expect(microbit._pinEvents[0][2].value).toBe(9876);
+            expect(resetTimeoutSpy).toHaveBeenCalledTimes(1);
+        });
+
+        test('should process 20-byte DATA_NUMBER notification', () => {
+            const resetTimeoutSpy = jest.spyOn(microbit, 'resetConnectionTimeout');
+            const bytes = new Uint8Array(20);
+            const view = new DataView(bytes.buffer);
+            'temp'.split('').forEach((c, i) => {
+                bytes[i] = c.charCodeAt(0);
+            });
+            view.setFloat32(8, 25.5, true);
+            bytes[19] = 0x13; // DATA_NUMBER
+
+            microbit.onNotify(toBase64(bytes));
+
+            expect(microbit.getDataLabeled('temp')).toBeCloseTo(25.5, 5);
+            expect(resetTimeoutSpy).toHaveBeenCalledTimes(1);
+        });
+
+        test('should decode 11-char DATA_TEXT without leaking trailing 0x14 format byte (S4)', () => {
+            const resetTimeoutSpy = jest.spyOn(microbit, 'resetConnectionTimeout');
+            const bytes = new Uint8Array(20);
+            'msg'.split('').forEach((c, i) => {
+                bytes[i] = c.charCodeAt(0);
+            });
+            'hello123456'.split('').forEach((c, i) => {
+                bytes[8 + i] = c.charCodeAt(0);
+            });
+            bytes[19] = 0x14; // DATA_TEXT
+
+            microbit.onNotify(toBase64(bytes));
+
+            expect(microbit.getDataLabeled('msg')).toBe('hello123456');
+            expect(microbit.getDataLabeled('msg')).toHaveLength(11);
+            expect(resetTimeoutSpy).toHaveBeenCalledTimes(1);
+        });
+
+        test('should decode short zero-padded DATA_TEXT without trailing 0x14 byte (S4)', () => {
+            const bytes = new Uint8Array(20);
+            's'.split('').forEach((c, i) => {
+                bytes[i] = c.charCodeAt(0);
+            });
+            'hi'.split('').forEach((c, i) => {
+                bytes[8 + i] = c.charCodeAt(0);
+            });
+            bytes[19] = 0x14; // DATA_TEXT
+
+            microbit.onNotify(toBase64(bytes));
+
+            expect(microbit.getDataLabeled('s')).toBe('hi');
+            expect(microbit.getDataLabeled('s')).toHaveLength(2);
+        });
+
+        test.each([0, 5, 19])(
+            'should safely ignore short (%d-byte) notify payload without RangeError (S3)',
+            length => {
+                const resetTimeoutSpy = jest.spyOn(microbit, 'resetConnectionTimeout');
+                const bytes = new Uint8Array(length);
+                if (length > 0) {
+                    bytes[0] = 0x01;
+                }
+
+                expect(() => microbit.onNotify(toBase64(bytes))).not.toThrow();
+                expect(resetTimeoutSpy).not.toHaveBeenCalled();
+            }
+        );
+
+        test.each([null, undefined, '', 123, '!!!not-base64!!!'])(
+            'should safely ignore invalid notify input (%p) without throwing',
+            invalidMsg => {
+                const resetTimeoutSpy = jest.spyOn(microbit, 'resetConnectionTimeout');
+
+                expect(() => microbit.onNotify(invalidMsg)).not.toThrow();
+                expect(resetTimeoutSpy).not.toHaveBeenCalled();
+            }
+        );
+
+        test('should ignore unknown dataFormat and unknown button/event/gesture IDs without throwing or resetting timeout', () => {
+            const resetTimeoutSpy = jest.spyOn(microbit, 'resetConnectionTimeout');
+
+            const unknownFormat = new Uint8Array(20);
+            unknownFormat[19] = 0x99;
+            expect(() => microbit.onNotify(toBase64(unknownFormat))).not.toThrow();
+
+            const unknownButton = new Uint8Array(20);
+            const buttonView = new DataView(unknownButton.buffer);
+            unknownButton[19] = 0x12; // ACTION_EVENT
+            unknownButton[0] = 0x01; // BUTTON
+            buttonView.setUint16(1, 999, true);
+            unknownButton[3] = 1;
+            expect(() => microbit.onNotify(toBase64(unknownButton))).not.toThrow();
+            expect(microbit.buttonEvents[undefined]).toBeUndefined();
+
+            const unknownEvent = new Uint8Array(20);
+            const eventView = new DataView(unknownEvent.buffer);
+            unknownEvent[19] = 0x12;
+            unknownEvent[0] = 0x01;
+            eventView.setUint16(1, 1, true); // A
+            unknownEvent[3] = 99;
+            expect(() => microbit.onNotify(toBase64(unknownEvent))).not.toThrow();
+            expect(microbit.buttonEvents.A[undefined]).toBeUndefined();
+
+            const unknownGesture = new Uint8Array(20);
+            unknownGesture[19] = 0x12;
+            unknownGesture[0] = 0x02; // GESTURE
+            unknownGesture[1] = 99;
+            expect(() => microbit.onNotify(toBase64(unknownGesture))).not.toThrow();
+            expect(microbit.gestureEvents[undefined]).toBeUndefined();
+
+            expect(resetTimeoutSpy).not.toHaveBeenCalled();
         });
     });
 
@@ -840,6 +1004,17 @@ describe('MicrobitMore Connection Logic', () => {
             expect(mockBLEInstance.read).not.toHaveBeenCalled();
             expect(util.yield).not.toHaveBeenCalled();
             expect(microbit.bleAccessWaiting).not.toBe(true);
+        });
+
+        test('should preserve cached analog value when response is shorter than 2 bytes', async () => {
+            microbit.analogValue[0] = 321;
+            const shortAnalog = btoa(String.fromCharCode(0x2a));
+            mockBLEInstance.read.mockResolvedValue({message: shortAnalog});
+
+            const value = await microbit.readAnalogIn(0);
+
+            expect(value).toBe(321);
+            expect(microbit.analogValue[0]).toBe(321);
         });
     });
 });
