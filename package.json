@@ -1,6 +1,6 @@
 {
   "name": "mbit-more-v2",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "Full-functional extension of micro:bit for Scratch3",
   "extensionId": "microbitMore",
   "scripts": {

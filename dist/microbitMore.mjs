@@ -28,7 +28,7 @@ var translations$1 = {
 }
 };
 
-var version$1 = "0.3.2";
+var version$1 = "0.4.0";
 
 var formatMessage$1 = function formatMessage(messageData) {
   return messageData.defaultMessage;
@@ -1142,6 +1142,32 @@ var translations = {
 	pt: pt
 };
 
+function asyncGeneratorStep(n, t, e, r, o, a, c) {
+  try {
+    var i = n[a](c),
+      u = i.value;
+  } catch (n) {
+    return void e(n);
+  }
+  i.done ? t(u) : Promise.resolve(u).then(r, o);
+}
+function _asyncToGenerator(n) {
+  return function () {
+    var t = this,
+      e = arguments;
+    return new Promise(function (r, o) {
+      var a = n.apply(t, e);
+      function _next(n) {
+        asyncGeneratorStep(a, r, o, _next, _throw, "next", n);
+      }
+      function _throw(n) {
+        asyncGeneratorStep(a, r, o, _next, _throw, "throw", n);
+      }
+      _next(void 0);
+    });
+  };
+}
+
 function _arrayWithoutHoles$1(r) {
   if (Array.isArray(r)) return _arrayLikeToArray$3(r);
 }
@@ -1157,6 +1183,430 @@ function _nonIterableSpread$1() {
 function _toConsumableArray$1(r) {
   return _arrayWithoutHoles$1(r) || _iterableToArray$1(r) || _unsupportedIterableToArray$3(r) || _nonIterableSpread$1();
 }
+
+var regeneratorRuntime$1 = {exports: {}};
+
+var OverloadYield = {exports: {}};
+
+var hasRequiredOverloadYield;
+
+function requireOverloadYield () {
+	if (hasRequiredOverloadYield) return OverloadYield.exports;
+	hasRequiredOverloadYield = 1;
+	(function (module) {
+		function _OverloadYield(e, d) {
+		  this.v = e, this.k = d;
+		}
+		module.exports = _OverloadYield, module.exports.__esModule = true, module.exports["default"] = module.exports; 
+	} (OverloadYield));
+	return OverloadYield.exports;
+}
+
+var regenerator$1 = {exports: {}};
+
+var regeneratorDefine = {exports: {}};
+
+var hasRequiredRegeneratorDefine;
+
+function requireRegeneratorDefine () {
+	if (hasRequiredRegeneratorDefine) return regeneratorDefine.exports;
+	hasRequiredRegeneratorDefine = 1;
+	(function (module) {
+		function _regeneratorDefine(e, r, n, t) {
+		  var i = Object.defineProperty;
+		  try {
+		    i({}, "", {});
+		  } catch (e) {
+		    i = 0;
+		  }
+		  module.exports = _regeneratorDefine = function regeneratorDefine(e, r, n, t) {
+		    function o(r, n) {
+		      _regeneratorDefine(e, r, function (e) {
+		        return this._invoke(r, n, e);
+		      });
+		    }
+		    r ? i ? i(e, r, {
+		      value: n,
+		      enumerable: !t,
+		      configurable: !t,
+		      writable: !t
+		    }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2));
+		  }, module.exports.__esModule = true, module.exports["default"] = module.exports, _regeneratorDefine(e, r, n, t);
+		}
+		module.exports = _regeneratorDefine, module.exports.__esModule = true, module.exports["default"] = module.exports; 
+	} (regeneratorDefine));
+	return regeneratorDefine.exports;
+}
+
+var hasRequiredRegenerator$1;
+
+function requireRegenerator$1 () {
+	if (hasRequiredRegenerator$1) return regenerator$1.exports;
+	hasRequiredRegenerator$1 = 1;
+	(function (module) {
+		var regeneratorDefine = requireRegeneratorDefine();
+		function _regenerator() {
+		  /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */
+		  var e,
+		    t,
+		    r = "function" == typeof Symbol ? Symbol : {},
+		    n = r.iterator || "@@iterator",
+		    o = r.toStringTag || "@@toStringTag";
+		  function i(r, n, o, i) {
+		    var c = n && n.prototype instanceof Generator ? n : Generator,
+		      u = Object.create(c.prototype);
+		    return regeneratorDefine(u, "_invoke", function (r, n, o) {
+		      var i,
+		        c,
+		        u,
+		        f = 0,
+		        p = o || [],
+		        y = false,
+		        G = {
+		          p: 0,
+		          n: 0,
+		          v: e,
+		          a: d,
+		          f: d.bind(e, 4),
+		          d: function d(t, r) {
+		            return i = t, c = 0, u = e, G.n = r, a;
+		          }
+		        };
+		      function d(r, n) {
+		        for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) {
+		          var o,
+		            i = p[t],
+		            d = G.p,
+		            l = i[2];
+		          r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0));
+		        }
+		        if (o || r > 1) return a;
+		        throw y = true, n;
+		      }
+		      return function (o, p, l) {
+		        if (f > 1) throw TypeError("Generator is already running");
+		        for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) {
+		          i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u);
+		          try {
+		            if (f = 2, i) {
+		              if (c || (o = "next"), t = i[o]) {
+		                if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object");
+		                if (!t.done) return t;
+		                u = t.value, c < 2 && (c = 0);
+		              } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1);
+		              i = e;
+		            } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break;
+		          } catch (t) {
+		            i = e, c = 1, u = t;
+		          } finally {
+		            f = 1;
+		          }
+		        }
+		        return {
+		          value: t,
+		          done: y
+		        };
+		      };
+		    }(r, o, i), true), u;
+		  }
+		  var a = {};
+		  function Generator() {}
+		  function GeneratorFunction() {}
+		  function GeneratorFunctionPrototype() {}
+		  t = Object.getPrototypeOf;
+		  var c = [][n] ? t(t([][n]())) : (regeneratorDefine(t = {}, n, function () {
+		      return this;
+		    }), t),
+		    u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c);
+		  function f(e) {
+		    return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, regeneratorDefine(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e;
+		  }
+		  return GeneratorFunction.prototype = GeneratorFunctionPrototype, regeneratorDefine(u, "constructor", GeneratorFunctionPrototype), regeneratorDefine(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", regeneratorDefine(GeneratorFunctionPrototype, o, "GeneratorFunction"), regeneratorDefine(u), regeneratorDefine(u, o, "Generator"), regeneratorDefine(u, n, function () {
+		    return this;
+		  }), regeneratorDefine(u, "toString", function () {
+		    return "[object Generator]";
+		  }), (module.exports = _regenerator = function _regenerator() {
+		    return {
+		      w: i,
+		      m: f
+		    };
+		  }, module.exports.__esModule = true, module.exports["default"] = module.exports)();
+		}
+		module.exports = _regenerator, module.exports.__esModule = true, module.exports["default"] = module.exports; 
+	} (regenerator$1));
+	return regenerator$1.exports;
+}
+
+var regeneratorAsync = {exports: {}};
+
+var regeneratorAsyncGen = {exports: {}};
+
+var regeneratorAsyncIterator = {exports: {}};
+
+var hasRequiredRegeneratorAsyncIterator;
+
+function requireRegeneratorAsyncIterator () {
+	if (hasRequiredRegeneratorAsyncIterator) return regeneratorAsyncIterator.exports;
+	hasRequiredRegeneratorAsyncIterator = 1;
+	(function (module) {
+		var OverloadYield = requireOverloadYield();
+		var regeneratorDefine = requireRegeneratorDefine();
+		function AsyncIterator(t, e) {
+		  function n(r, o, i, f) {
+		    try {
+		      var c = t[r](o),
+		        u = c.value;
+		      return u instanceof OverloadYield ? e.resolve(u.v).then(function (t) {
+		        n("next", t, i, f);
+		      }, function (t) {
+		        n("throw", t, i, f);
+		      }) : e.resolve(u).then(function (t) {
+		        c.value = t, i(c);
+		      }, function (t) {
+		        return n("throw", t, i, f);
+		      });
+		    } catch (t) {
+		      f(t);
+		    }
+		  }
+		  var r;
+		  this.next || (regeneratorDefine(AsyncIterator.prototype), regeneratorDefine(AsyncIterator.prototype, "function" == typeof Symbol && Symbol.asyncIterator || "@asyncIterator", function () {
+		    return this;
+		  })), regeneratorDefine(this, "_invoke", function (t, o, i) {
+		    function f() {
+		      return new e(function (e, r) {
+		        n(t, i, e, r);
+		      });
+		    }
+		    return r = r ? r.then(f, f) : f();
+		  }, true);
+		}
+		module.exports = AsyncIterator, module.exports.__esModule = true, module.exports["default"] = module.exports; 
+	} (regeneratorAsyncIterator));
+	return regeneratorAsyncIterator.exports;
+}
+
+var hasRequiredRegeneratorAsyncGen;
+
+function requireRegeneratorAsyncGen () {
+	if (hasRequiredRegeneratorAsyncGen) return regeneratorAsyncGen.exports;
+	hasRequiredRegeneratorAsyncGen = 1;
+	(function (module) {
+		var regenerator = requireRegenerator$1();
+		var regeneratorAsyncIterator = requireRegeneratorAsyncIterator();
+		function _regeneratorAsyncGen(r, e, t, o, n) {
+		  return new regeneratorAsyncIterator(regenerator().w(r, e, t, o), n || Promise);
+		}
+		module.exports = _regeneratorAsyncGen, module.exports.__esModule = true, module.exports["default"] = module.exports; 
+	} (regeneratorAsyncGen));
+	return regeneratorAsyncGen.exports;
+}
+
+var hasRequiredRegeneratorAsync;
+
+function requireRegeneratorAsync () {
+	if (hasRequiredRegeneratorAsync) return regeneratorAsync.exports;
+	hasRequiredRegeneratorAsync = 1;
+	(function (module) {
+		var regeneratorAsyncGen = requireRegeneratorAsyncGen();
+		function _regeneratorAsync(n, e, r, t, o) {
+		  var a = regeneratorAsyncGen(n, e, r, t, o);
+		  return a.next().then(function (n) {
+		    return n.done ? n.value : a.next();
+		  });
+		}
+		module.exports = _regeneratorAsync, module.exports.__esModule = true, module.exports["default"] = module.exports; 
+	} (regeneratorAsync));
+	return regeneratorAsync.exports;
+}
+
+var regeneratorKeys = {exports: {}};
+
+var hasRequiredRegeneratorKeys;
+
+function requireRegeneratorKeys () {
+	if (hasRequiredRegeneratorKeys) return regeneratorKeys.exports;
+	hasRequiredRegeneratorKeys = 1;
+	(function (module) {
+		function _regeneratorKeys(e) {
+		  var n = Object(e),
+		    r = [];
+		  for (var t in n) r.unshift(t);
+		  return function e() {
+		    for (; r.length;) if ((t = r.pop()) in n) return e.value = t, e.done = false, e;
+		    return e.done = true, e;
+		  };
+		}
+		module.exports = _regeneratorKeys, module.exports.__esModule = true, module.exports["default"] = module.exports; 
+	} (regeneratorKeys));
+	return regeneratorKeys.exports;
+}
+
+var regeneratorValues = {exports: {}};
+
+var _typeof = {exports: {}};
+
+var hasRequired_typeof;
+
+function require_typeof () {
+	if (hasRequired_typeof) return _typeof.exports;
+	hasRequired_typeof = 1;
+	(function (module) {
+		function _typeof(o) {
+		  "@babel/helpers - typeof";
+
+		  return module.exports = _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) {
+		    return typeof o;
+		  } : function (o) {
+		    return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o;
+		  }, module.exports.__esModule = true, module.exports["default"] = module.exports, _typeof(o);
+		}
+		module.exports = _typeof, module.exports.__esModule = true, module.exports["default"] = module.exports; 
+	} (_typeof));
+	return _typeof.exports;
+}
+
+var hasRequiredRegeneratorValues;
+
+function requireRegeneratorValues () {
+	if (hasRequiredRegeneratorValues) return regeneratorValues.exports;
+	hasRequiredRegeneratorValues = 1;
+	(function (module) {
+		var _typeof = require_typeof()["default"];
+		function _regeneratorValues(e) {
+		  if (null != e) {
+		    var t = e["function" == typeof Symbol && Symbol.iterator || "@@iterator"],
+		      r = 0;
+		    if (t) return t.call(e);
+		    if ("function" == typeof e.next) return e;
+		    if (!isNaN(e.length)) return {
+		      next: function next() {
+		        return e && r >= e.length && (e = void 0), {
+		          value: e && e[r++],
+		          done: !e
+		        };
+		      }
+		    };
+		  }
+		  throw new TypeError(_typeof(e) + " is not iterable");
+		}
+		module.exports = _regeneratorValues, module.exports.__esModule = true, module.exports["default"] = module.exports; 
+	} (regeneratorValues));
+	return regeneratorValues.exports;
+}
+
+var hasRequiredRegeneratorRuntime;
+
+function requireRegeneratorRuntime () {
+	if (hasRequiredRegeneratorRuntime) return regeneratorRuntime$1.exports;
+	hasRequiredRegeneratorRuntime = 1;
+	(function (module) {
+		var OverloadYield = requireOverloadYield();
+		var regenerator = requireRegenerator$1();
+		var regeneratorAsync = requireRegeneratorAsync();
+		var regeneratorAsyncGen = requireRegeneratorAsyncGen();
+		var regeneratorAsyncIterator = requireRegeneratorAsyncIterator();
+		var regeneratorKeys = requireRegeneratorKeys();
+		var regeneratorValues = requireRegeneratorValues();
+		function _regeneratorRuntime() {
+
+		  var r = regenerator(),
+		    e = r.m(_regeneratorRuntime),
+		    t = (Object.getPrototypeOf ? Object.getPrototypeOf(e) : e.__proto__).constructor;
+		  function n(r) {
+		    var e = "function" == typeof r && r.constructor;
+		    return !!e && (e === t || "GeneratorFunction" === (e.displayName || e.name));
+		  }
+		  var o = {
+		    "throw": 1,
+		    "return": 2,
+		    "break": 3,
+		    "continue": 3
+		  };
+		  function a(r) {
+		    var e, t;
+		    return function (n) {
+		      e || (e = {
+		        stop: function stop() {
+		          return t(n.a, 2);
+		        },
+		        "catch": function _catch() {
+		          return n.v;
+		        },
+		        abrupt: function abrupt(r, e) {
+		          return t(n.a, o[r], e);
+		        },
+		        delegateYield: function delegateYield(r, o, a) {
+		          return e.resultName = o, t(n.d, regeneratorValues(r), a);
+		        },
+		        finish: function finish(r) {
+		          return t(n.f, r);
+		        }
+		      }, t = function t(r, _t, o) {
+		        n.p = e.prev, n.n = e.next;
+		        try {
+		          return r(_t, o);
+		        } finally {
+		          e.next = n.n;
+		        }
+		      }), e.resultName && (e[e.resultName] = n.v, e.resultName = void 0), e.sent = n.v, e.next = n.n;
+		      try {
+		        return r.call(this, e);
+		      } finally {
+		        n.p = e.prev, n.n = e.next;
+		      }
+		    };
+		  }
+		  return (module.exports = _regeneratorRuntime = function _regeneratorRuntime() {
+		    return {
+		      wrap: function wrap(e, t, n, o) {
+		        return r.w(a(e), t, n, o && o.reverse());
+		      },
+		      isGeneratorFunction: n,
+		      mark: r.m,
+		      awrap: function awrap(r, e) {
+		        return new OverloadYield(r, e);
+		      },
+		      AsyncIterator: regeneratorAsyncIterator,
+		      async: function async(r, e, t, o, u) {
+		        return (n(e) ? regeneratorAsyncGen : regeneratorAsync)(a(r), e, t, o, u);
+		      },
+		      keys: regeneratorKeys,
+		      values: regeneratorValues
+		    };
+		  }, module.exports.__esModule = true, module.exports["default"] = module.exports)();
+		}
+		module.exports = _regeneratorRuntime, module.exports.__esModule = true, module.exports["default"] = module.exports; 
+	} (regeneratorRuntime$1));
+	return regeneratorRuntime$1.exports;
+}
+
+var regenerator;
+var hasRequiredRegenerator;
+
+function requireRegenerator () {
+	if (hasRequiredRegenerator) return regenerator;
+	hasRequiredRegenerator = 1;
+	// TODO(Babel 8): Remove this file.
+
+	var runtime = requireRegeneratorRuntime()();
+	regenerator = runtime;
+
+	// Copied from https://github.com/facebook/regenerator/blob/main/packages/runtime/runtime.js#L736=
+	try {
+	  regeneratorRuntime = runtime;
+	} catch (accidentalStrictMode) {
+	  if (typeof globalThis === "object") {
+	    globalThis.regeneratorRuntime = runtime;
+	  } else {
+	    Function("r", "regeneratorRuntime = r")(runtime);
+	  }
+	}
+	return regenerator;
+}
+
+var regeneratorExports = requireRegenerator();
+var _regeneratorRuntime = /*@__PURE__*/getDefaultExportFromCjs(regeneratorExports);
 
 function _assertThisInitialized(e) {
   if (void 0 === e) throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
@@ -1362,7 +1812,7 @@ function _toConsumableArray(r) {
   return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray$2(r) || _nonIterableSpread();
 }
 
-function _defineProperty(e, r, t) {
+function _defineProperty$1(e, r, t) {
   return (r = toPropertyKey(r)) in e ? Object.defineProperty(e, r, {
     value: t,
     enumerable: true,
@@ -1874,8 +2324,8 @@ function requireJsonStringifyRecursive() {
   return jsonStringifyRecursive;
 }
 
-function ownKeys$2(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread$2(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys$2(Object(t), true).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys$2(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function ownKeys$3(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread$3(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys$3(Object(t), true).forEach(function (r) { _defineProperty$1(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys$3(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 var hasRequiredUtil_inspect_polyfill;
 function requireUtil_inspect_polyfill() {
   if (hasRequiredUtil_inspect_polyfill) return util_inspect_polyfill;
@@ -2153,9 +2603,9 @@ function requireUtil_inspect_polyfill() {
     return braces[0] + (base === "" ? "" : base + "\n") + "  " + output.join(",\n  ") + " " + braces[1];
   }
   function _extend(origin, add) {
-    var typedOrigin = _objectSpread$2({}, origin);
+    var typedOrigin = _objectSpread$3({}, origin);
     if (!add || !isObject(add)) return origin;
-    var clonedAdd = _objectSpread$2({}, add);
+    var clonedAdd = _objectSpread$3({}, add);
     var keys = Object.keys(add);
     var i = keys.length;
     while (i--) {
@@ -2199,7 +2649,7 @@ function requireUtil_inspect_polyfill() {
                   } else if (_typeof$1(tempArg) !== "object" || tempArg === null) {
                     tempStr = String(tempArg);
                   } else {
-                    tempStr = inspect(tempArg, _objectSpread$2(_objectSpread$2({}, inspectOptions), {}, {
+                    tempStr = inspect(tempArg, _objectSpread$3(_objectSpread$3({}, inspectOptions), {}, {
                       compact: 3,
                       colors: false,
                       depth: 0
@@ -2226,7 +2676,7 @@ function requireUtil_inspect_polyfill() {
                 tempStr = inspect(args[++a], inspectOptions);
                 break;
               case 111:
-                tempStr = inspect(args[++a], _objectSpread$2(_objectSpread$2({}, inspectOptions), {}, {
+                tempStr = inspect(args[++a], _objectSpread$3(_objectSpread$3({}, inspectOptions), {}, {
                   showHidden: true,
                   showProxy: true,
                   depth: 4
@@ -2360,8 +2810,8 @@ function requireInterfaces() {
 function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: true } : { done: false, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = true, u = false; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = true, o = r; }, f: function f() { try { a || null == t.return || t.return(); } finally { if (u) throw o; } } }; }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function ownKeys$1(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread$1(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys$1(Object(t), true).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys$1(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function ownKeys$2(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread$2(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys$2(Object(t), true).forEach(function (r) { _defineProperty$1(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys$2(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 var hasRequiredBaseLogger;
 function requireBaseLogger() {
   if (hasRequiredBaseLogger) return BaseLogger;
@@ -2600,7 +3050,7 @@ function requireBaseLogger() {
       }
       function formatStackFrames(frames, settings) {
         return frames.map(function (stackFrame) {
-          return (0, formatTemplate_js_1.formatTemplate)(settings, settings.prettyErrorStackTemplate, _objectSpread$1({}, stackFrame), true);
+          return (0, formatTemplate_js_1.formatTemplate)(settings, settings.prettyErrorStackTemplate, _objectSpread$2({}, stackFrame), true);
         });
       }
       function formatErrorMessage(error) {
@@ -3128,7 +3578,7 @@ function requireBaseLogger() {
         key: "getSubLogger",
         value: function getSubLogger(settings, logObj) {
           var _this$settings, _this$settings2, _this$settings3, _settings$prefix2;
-          var subLoggerSettings = _objectSpread$1(_objectSpread$1(_objectSpread$1({}, this.settings), settings), {}, {
+          var subLoggerSettings = _objectSpread$2(_objectSpread$2(_objectSpread$2({}, this.settings), settings), {}, {
             parentNames: ((_this$settings = this.settings) === null || _this$settings === void 0 ? void 0 : _this$settings.parentNames) != null && ((_this$settings2 = this.settings) === null || _this$settings2 === void 0 ? void 0 : _this$settings2.name) != null ? [].concat(_toConsumableArray(this.settings.parentNames), [this.settings.name]) : ((_this$settings3 = this.settings) === null || _this$settings3 === void 0 ? void 0 : _this$settings3.name) != null ? [this.settings.name] : undefined,
             prefix: [].concat(_toConsumableArray(this.settings.prefix), _toConsumableArray((_settings$prefix2 = settings === null || settings === void 0 ? void 0 : settings.prefix) !== null && _settings$prefix2 !== void 0 ? _settings$prefix2 : []))
           });
@@ -3192,7 +3642,7 @@ function requireBaseLogger() {
           var _this2 = this;
           var seen = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : [];
           if (seen.includes(source)) {
-            return _objectSpread$1({}, source);
+            return _objectSpread$2({}, source);
           }
           if (_typeof$1(source) === "object" && source !== null) {
             seen.push(source);
@@ -3294,7 +3744,7 @@ function requireBaseLogger() {
           if (Array.isArray(source)) {
             return _toConsumableArray(source);
           } else {
-            return _objectSpread$1({}, source);
+            return _objectSpread$2({}, source);
           }
         }
       }, {
@@ -3308,14 +3758,14 @@ function requireBaseLogger() {
           });
           if (this.settings.argumentsArrayName == null) {
             if (args.length === 1 && !Array.isArray(args[0]) && runtime.isBuffer(args[0]) !== true && !(args[0] instanceof Date)) {
-              clonedLogObj = _typeof$1(args[0]) === "object" && args[0] != null ? _objectSpread$1(_objectSpread$1({}, args[0]), clonedLogObj) : _objectSpread$1({
+              clonedLogObj = _typeof$1(args[0]) === "object" && args[0] != null ? _objectSpread$2(_objectSpread$2({}, args[0]), clonedLogObj) : _objectSpread$2({
                 0: args[0]
               }, clonedLogObj);
             } else {
-              clonedLogObj = _objectSpread$1(_objectSpread$1({}, clonedLogObj), args);
+              clonedLogObj = _objectSpread$2(_objectSpread$2({}, clonedLogObj), args);
             }
           } else {
-            clonedLogObj = _objectSpread$1(_objectSpread$1({}, clonedLogObj), {}, _defineProperty({}, this.settings.argumentsArrayName, args));
+            clonedLogObj = _objectSpread$2(_objectSpread$2({}, clonedLogObj), {}, _defineProperty$1({}, this.settings.argumentsArrayName, args));
           }
           return clonedLogObj;
         }
@@ -3358,7 +3808,7 @@ function requireBaseLogger() {
       }, {
         key: "_addMetaToLogObj",
         value: function _addMetaToLogObj(logObj, logLevelId, logLevelName) {
-          return _objectSpread$1(_objectSpread$1({}, logObj), {}, _defineProperty({}, this.settings.metaProperty, runtime.getMeta(logLevelId, logLevelName, this.stackDepthLevel, !this.captureStackForMeta, this.settings.name, this.settings.parentNames)));
+          return _objectSpread$2(_objectSpread$2({}, logObj), {}, _defineProperty$1({}, this.settings.metaProperty, runtime.getMeta(logLevelId, logLevelName, this.stackDepthLevel, !this.captureStackForMeta, this.settings.name, this.settings.parentNames)));
         }
       }, {
         key: "_shouldCaptureStack",
@@ -3389,8 +3839,8 @@ function requireBaseLogger() {
   return BaseLogger;
 }
 
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), true).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function ownKeys$1(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread$1(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys$1(Object(t), true).forEach(function (r) { _defineProperty$1(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys$1(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 function _callSuper$1(t, o, e) { return o = _getPrototypeOf(o), _possibleConstructorReturn(t, _isNativeReflectConstruct$1() ? Reflect.construct(o, e || [], _getPrototypeOf(t).constructor) : o.apply(t, e)); }
 function _isNativeReflectConstruct$1() { try { var t = !Boolean.prototype.valueOf.call(Reflect.construct(Boolean, [], function () {})); } catch (t) {} return (_isNativeReflectConstruct$1 = function _isNativeReflectConstruct() { return !!t; })(); }
 function _superPropGet(t, o, e, r) { var p = _get(_getPrototypeOf(t.prototype ), o, e); return 2 & r && "function" == typeof p ? function (t) { return p.apply(e, t); } : p; }
@@ -3430,7 +3880,7 @@ function requireCjs() {
       function Logger(settings, logObj) {
         _classCallCheck(this, Logger);
         var isBrowser = typeof window !== "undefined" && typeof document !== "undefined";
-        var normalizedSettings = _objectSpread({}, settings !== null && settings !== void 0 ? settings : {});
+        var normalizedSettings = _objectSpread$1({}, settings !== null && settings !== void 0 ? settings : {});
         if (isBrowser) {
           var _settings$stylePretty;
           normalizedSettings.stylePrettyLogs = (_settings$stylePretty = settings === null || settings === void 0 ? void 0 : settings.stylePrettyLogs) !== null && _settings$stylePretty !== void 0 ? _settings$stylePretty : true;
@@ -4079,456 +4529,6 @@ function requireBle() {
 var bleExports = requireBle();
 var BLE = /*@__PURE__*/getDefaultExportFromCjs(bleExports);
 
-function asyncGeneratorStep(n, t, e, r, o, a, c) {
-  try {
-    var i = n[a](c),
-      u = i.value;
-  } catch (n) {
-    return void e(n);
-  }
-  i.done ? t(u) : Promise.resolve(u).then(r, o);
-}
-function _asyncToGenerator(n) {
-  return function () {
-    var t = this,
-      e = arguments;
-    return new Promise(function (r, o) {
-      var a = n.apply(t, e);
-      function _next(n) {
-        asyncGeneratorStep(a, r, o, _next, _throw, "next", n);
-      }
-      function _throw(n) {
-        asyncGeneratorStep(a, r, o, _next, _throw, "throw", n);
-      }
-      _next(void 0);
-    });
-  };
-}
-
-var regeneratorRuntime$1 = {exports: {}};
-
-var OverloadYield = {exports: {}};
-
-var hasRequiredOverloadYield;
-
-function requireOverloadYield () {
-	if (hasRequiredOverloadYield) return OverloadYield.exports;
-	hasRequiredOverloadYield = 1;
-	(function (module) {
-		function _OverloadYield(e, d) {
-		  this.v = e, this.k = d;
-		}
-		module.exports = _OverloadYield, module.exports.__esModule = true, module.exports["default"] = module.exports; 
-	} (OverloadYield));
-	return OverloadYield.exports;
-}
-
-var regenerator$1 = {exports: {}};
-
-var regeneratorDefine = {exports: {}};
-
-var hasRequiredRegeneratorDefine;
-
-function requireRegeneratorDefine () {
-	if (hasRequiredRegeneratorDefine) return regeneratorDefine.exports;
-	hasRequiredRegeneratorDefine = 1;
-	(function (module) {
-		function _regeneratorDefine(e, r, n, t) {
-		  var i = Object.defineProperty;
-		  try {
-		    i({}, "", {});
-		  } catch (e) {
-		    i = 0;
-		  }
-		  module.exports = _regeneratorDefine = function regeneratorDefine(e, r, n, t) {
-		    function o(r, n) {
-		      _regeneratorDefine(e, r, function (e) {
-		        return this._invoke(r, n, e);
-		      });
-		    }
-		    r ? i ? i(e, r, {
-		      value: n,
-		      enumerable: !t,
-		      configurable: !t,
-		      writable: !t
-		    }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2));
-		  }, module.exports.__esModule = true, module.exports["default"] = module.exports, _regeneratorDefine(e, r, n, t);
-		}
-		module.exports = _regeneratorDefine, module.exports.__esModule = true, module.exports["default"] = module.exports; 
-	} (regeneratorDefine));
-	return regeneratorDefine.exports;
-}
-
-var hasRequiredRegenerator$1;
-
-function requireRegenerator$1 () {
-	if (hasRequiredRegenerator$1) return regenerator$1.exports;
-	hasRequiredRegenerator$1 = 1;
-	(function (module) {
-		var regeneratorDefine = requireRegeneratorDefine();
-		function _regenerator() {
-		  /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */
-		  var e,
-		    t,
-		    r = "function" == typeof Symbol ? Symbol : {},
-		    n = r.iterator || "@@iterator",
-		    o = r.toStringTag || "@@toStringTag";
-		  function i(r, n, o, i) {
-		    var c = n && n.prototype instanceof Generator ? n : Generator,
-		      u = Object.create(c.prototype);
-		    return regeneratorDefine(u, "_invoke", function (r, n, o) {
-		      var i,
-		        c,
-		        u,
-		        f = 0,
-		        p = o || [],
-		        y = false,
-		        G = {
-		          p: 0,
-		          n: 0,
-		          v: e,
-		          a: d,
-		          f: d.bind(e, 4),
-		          d: function d(t, r) {
-		            return i = t, c = 0, u = e, G.n = r, a;
-		          }
-		        };
-		      function d(r, n) {
-		        for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) {
-		          var o,
-		            i = p[t],
-		            d = G.p,
-		            l = i[2];
-		          r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0));
-		        }
-		        if (o || r > 1) return a;
-		        throw y = true, n;
-		      }
-		      return function (o, p, l) {
-		        if (f > 1) throw TypeError("Generator is already running");
-		        for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) {
-		          i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u);
-		          try {
-		            if (f = 2, i) {
-		              if (c || (o = "next"), t = i[o]) {
-		                if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object");
-		                if (!t.done) return t;
-		                u = t.value, c < 2 && (c = 0);
-		              } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1);
-		              i = e;
-		            } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break;
-		          } catch (t) {
-		            i = e, c = 1, u = t;
-		          } finally {
-		            f = 1;
-		          }
-		        }
-		        return {
-		          value: t,
-		          done: y
-		        };
-		      };
-		    }(r, o, i), true), u;
-		  }
-		  var a = {};
-		  function Generator() {}
-		  function GeneratorFunction() {}
-		  function GeneratorFunctionPrototype() {}
-		  t = Object.getPrototypeOf;
-		  var c = [][n] ? t(t([][n]())) : (regeneratorDefine(t = {}, n, function () {
-		      return this;
-		    }), t),
-		    u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c);
-		  function f(e) {
-		    return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, regeneratorDefine(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e;
-		  }
-		  return GeneratorFunction.prototype = GeneratorFunctionPrototype, regeneratorDefine(u, "constructor", GeneratorFunctionPrototype), regeneratorDefine(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", regeneratorDefine(GeneratorFunctionPrototype, o, "GeneratorFunction"), regeneratorDefine(u), regeneratorDefine(u, o, "Generator"), regeneratorDefine(u, n, function () {
-		    return this;
-		  }), regeneratorDefine(u, "toString", function () {
-		    return "[object Generator]";
-		  }), (module.exports = _regenerator = function _regenerator() {
-		    return {
-		      w: i,
-		      m: f
-		    };
-		  }, module.exports.__esModule = true, module.exports["default"] = module.exports)();
-		}
-		module.exports = _regenerator, module.exports.__esModule = true, module.exports["default"] = module.exports; 
-	} (regenerator$1));
-	return regenerator$1.exports;
-}
-
-var regeneratorAsync = {exports: {}};
-
-var regeneratorAsyncGen = {exports: {}};
-
-var regeneratorAsyncIterator = {exports: {}};
-
-var hasRequiredRegeneratorAsyncIterator;
-
-function requireRegeneratorAsyncIterator () {
-	if (hasRequiredRegeneratorAsyncIterator) return regeneratorAsyncIterator.exports;
-	hasRequiredRegeneratorAsyncIterator = 1;
-	(function (module) {
-		var OverloadYield = requireOverloadYield();
-		var regeneratorDefine = requireRegeneratorDefine();
-		function AsyncIterator(t, e) {
-		  function n(r, o, i, f) {
-		    try {
-		      var c = t[r](o),
-		        u = c.value;
-		      return u instanceof OverloadYield ? e.resolve(u.v).then(function (t) {
-		        n("next", t, i, f);
-		      }, function (t) {
-		        n("throw", t, i, f);
-		      }) : e.resolve(u).then(function (t) {
-		        c.value = t, i(c);
-		      }, function (t) {
-		        return n("throw", t, i, f);
-		      });
-		    } catch (t) {
-		      f(t);
-		    }
-		  }
-		  var r;
-		  this.next || (regeneratorDefine(AsyncIterator.prototype), regeneratorDefine(AsyncIterator.prototype, "function" == typeof Symbol && Symbol.asyncIterator || "@asyncIterator", function () {
-		    return this;
-		  })), regeneratorDefine(this, "_invoke", function (t, o, i) {
-		    function f() {
-		      return new e(function (e, r) {
-		        n(t, i, e, r);
-		      });
-		    }
-		    return r = r ? r.then(f, f) : f();
-		  }, true);
-		}
-		module.exports = AsyncIterator, module.exports.__esModule = true, module.exports["default"] = module.exports; 
-	} (regeneratorAsyncIterator));
-	return regeneratorAsyncIterator.exports;
-}
-
-var hasRequiredRegeneratorAsyncGen;
-
-function requireRegeneratorAsyncGen () {
-	if (hasRequiredRegeneratorAsyncGen) return regeneratorAsyncGen.exports;
-	hasRequiredRegeneratorAsyncGen = 1;
-	(function (module) {
-		var regenerator = requireRegenerator$1();
-		var regeneratorAsyncIterator = requireRegeneratorAsyncIterator();
-		function _regeneratorAsyncGen(r, e, t, o, n) {
-		  return new regeneratorAsyncIterator(regenerator().w(r, e, t, o), n || Promise);
-		}
-		module.exports = _regeneratorAsyncGen, module.exports.__esModule = true, module.exports["default"] = module.exports; 
-	} (regeneratorAsyncGen));
-	return regeneratorAsyncGen.exports;
-}
-
-var hasRequiredRegeneratorAsync;
-
-function requireRegeneratorAsync () {
-	if (hasRequiredRegeneratorAsync) return regeneratorAsync.exports;
-	hasRequiredRegeneratorAsync = 1;
-	(function (module) {
-		var regeneratorAsyncGen = requireRegeneratorAsyncGen();
-		function _regeneratorAsync(n, e, r, t, o) {
-		  var a = regeneratorAsyncGen(n, e, r, t, o);
-		  return a.next().then(function (n) {
-		    return n.done ? n.value : a.next();
-		  });
-		}
-		module.exports = _regeneratorAsync, module.exports.__esModule = true, module.exports["default"] = module.exports; 
-	} (regeneratorAsync));
-	return regeneratorAsync.exports;
-}
-
-var regeneratorKeys = {exports: {}};
-
-var hasRequiredRegeneratorKeys;
-
-function requireRegeneratorKeys () {
-	if (hasRequiredRegeneratorKeys) return regeneratorKeys.exports;
-	hasRequiredRegeneratorKeys = 1;
-	(function (module) {
-		function _regeneratorKeys(e) {
-		  var n = Object(e),
-		    r = [];
-		  for (var t in n) r.unshift(t);
-		  return function e() {
-		    for (; r.length;) if ((t = r.pop()) in n) return e.value = t, e.done = false, e;
-		    return e.done = true, e;
-		  };
-		}
-		module.exports = _regeneratorKeys, module.exports.__esModule = true, module.exports["default"] = module.exports; 
-	} (regeneratorKeys));
-	return regeneratorKeys.exports;
-}
-
-var regeneratorValues = {exports: {}};
-
-var _typeof = {exports: {}};
-
-var hasRequired_typeof;
-
-function require_typeof () {
-	if (hasRequired_typeof) return _typeof.exports;
-	hasRequired_typeof = 1;
-	(function (module) {
-		function _typeof(o) {
-		  "@babel/helpers - typeof";
-
-		  return module.exports = _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) {
-		    return typeof o;
-		  } : function (o) {
-		    return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o;
-		  }, module.exports.__esModule = true, module.exports["default"] = module.exports, _typeof(o);
-		}
-		module.exports = _typeof, module.exports.__esModule = true, module.exports["default"] = module.exports; 
-	} (_typeof));
-	return _typeof.exports;
-}
-
-var hasRequiredRegeneratorValues;
-
-function requireRegeneratorValues () {
-	if (hasRequiredRegeneratorValues) return regeneratorValues.exports;
-	hasRequiredRegeneratorValues = 1;
-	(function (module) {
-		var _typeof = require_typeof()["default"];
-		function _regeneratorValues(e) {
-		  if (null != e) {
-		    var t = e["function" == typeof Symbol && Symbol.iterator || "@@iterator"],
-		      r = 0;
-		    if (t) return t.call(e);
-		    if ("function" == typeof e.next) return e;
-		    if (!isNaN(e.length)) return {
-		      next: function next() {
-		        return e && r >= e.length && (e = void 0), {
-		          value: e && e[r++],
-		          done: !e
-		        };
-		      }
-		    };
-		  }
-		  throw new TypeError(_typeof(e) + " is not iterable");
-		}
-		module.exports = _regeneratorValues, module.exports.__esModule = true, module.exports["default"] = module.exports; 
-	} (regeneratorValues));
-	return regeneratorValues.exports;
-}
-
-var hasRequiredRegeneratorRuntime;
-
-function requireRegeneratorRuntime () {
-	if (hasRequiredRegeneratorRuntime) return regeneratorRuntime$1.exports;
-	hasRequiredRegeneratorRuntime = 1;
-	(function (module) {
-		var OverloadYield = requireOverloadYield();
-		var regenerator = requireRegenerator$1();
-		var regeneratorAsync = requireRegeneratorAsync();
-		var regeneratorAsyncGen = requireRegeneratorAsyncGen();
-		var regeneratorAsyncIterator = requireRegeneratorAsyncIterator();
-		var regeneratorKeys = requireRegeneratorKeys();
-		var regeneratorValues = requireRegeneratorValues();
-		function _regeneratorRuntime() {
-
-		  var r = regenerator(),
-		    e = r.m(_regeneratorRuntime),
-		    t = (Object.getPrototypeOf ? Object.getPrototypeOf(e) : e.__proto__).constructor;
-		  function n(r) {
-		    var e = "function" == typeof r && r.constructor;
-		    return !!e && (e === t || "GeneratorFunction" === (e.displayName || e.name));
-		  }
-		  var o = {
-		    "throw": 1,
-		    "return": 2,
-		    "break": 3,
-		    "continue": 3
-		  };
-		  function a(r) {
-		    var e, t;
-		    return function (n) {
-		      e || (e = {
-		        stop: function stop() {
-		          return t(n.a, 2);
-		        },
-		        "catch": function _catch() {
-		          return n.v;
-		        },
-		        abrupt: function abrupt(r, e) {
-		          return t(n.a, o[r], e);
-		        },
-		        delegateYield: function delegateYield(r, o, a) {
-		          return e.resultName = o, t(n.d, regeneratorValues(r), a);
-		        },
-		        finish: function finish(r) {
-		          return t(n.f, r);
-		        }
-		      }, t = function t(r, _t, o) {
-		        n.p = e.prev, n.n = e.next;
-		        try {
-		          return r(_t, o);
-		        } finally {
-		          e.next = n.n;
-		        }
-		      }), e.resultName && (e[e.resultName] = n.v, e.resultName = void 0), e.sent = n.v, e.next = n.n;
-		      try {
-		        return r.call(this, e);
-		      } finally {
-		        n.p = e.prev, n.n = e.next;
-		      }
-		    };
-		  }
-		  return (module.exports = _regeneratorRuntime = function _regeneratorRuntime() {
-		    return {
-		      wrap: function wrap(e, t, n, o) {
-		        return r.w(a(e), t, n, o && o.reverse());
-		      },
-		      isGeneratorFunction: n,
-		      mark: r.m,
-		      awrap: function awrap(r, e) {
-		        return new OverloadYield(r, e);
-		      },
-		      AsyncIterator: regeneratorAsyncIterator,
-		      async: function async(r, e, t, o, u) {
-		        return (n(e) ? regeneratorAsyncGen : regeneratorAsync)(a(r), e, t, o, u);
-		      },
-		      keys: regeneratorKeys,
-		      values: regeneratorValues
-		    };
-		  }, module.exports.__esModule = true, module.exports["default"] = module.exports)();
-		}
-		module.exports = _regeneratorRuntime, module.exports.__esModule = true, module.exports["default"] = module.exports; 
-	} (regeneratorRuntime$1));
-	return regeneratorRuntime$1.exports;
-}
-
-var regenerator;
-var hasRequiredRegenerator;
-
-function requireRegenerator () {
-	if (hasRequiredRegenerator) return regenerator;
-	hasRequiredRegenerator = 1;
-	// TODO(Babel 8): Remove this file.
-
-	var runtime = requireRegeneratorRuntime()();
-	regenerator = runtime;
-
-	// Copied from https://github.com/facebook/regenerator/blob/main/packages/runtime/runtime.js#L736=
-	try {
-	  regeneratorRuntime = runtime;
-	} catch (accidentalStrictMode) {
-	  if (typeof globalThis === "object") {
-	    globalThis.regeneratorRuntime = runtime;
-	  } else {
-	    Function("r", "regeneratorRuntime = r")(runtime);
-	  }
-	}
-	return regenerator;
-}
-
-var regeneratorExports = requireRegenerator();
-var _regeneratorRuntime = /*@__PURE__*/getDefaultExportFromCjs(regeneratorExports);
-
 var serialWeb;
 var hasRequiredSerialWeb;
 function requireSerialWeb() {
@@ -4566,6 +4566,11 @@ function requireSerialWeb() {
   var SFD = 0xFF;
 
   /**
+   * Maximum valid payload length in a serial frame (matches MM_CH_BUFFER_SIZE_NOTIFY = 20).
+   */
+  var MAX_VALUE_LENGTH = 20;
+
+  /**
    * Request type in data frame.
    */
   var ChRequest = {
@@ -4581,7 +4586,86 @@ function requireSerialWeb() {
     WRITE_RESPONSE: 0x11,
     NOTIFY: 0x21
   };
+  var VALID_RESPONSE_TYPES = new Set([ChResponse.READ, ChResponse.WRITE_RESPONSE, ChResponse.NOTIFY]);
+  var VALID_CH_IDS = new Set(Object.values(SERIAL_CH_ID));
 
+  /**
+   * Stream transformer that parses Microbit More serial frames into {ch, data} objects.
+   */
+  var ChValueTransformer = /*#__PURE__*/function () {
+    function ChValueTransformer() {
+      _classCallCheck$1(this, ChValueTransformer);
+      // A container for holding stream data until a new frame.
+      this.chunks = [];
+    }
+    return _createClass$1(ChValueTransformer, [{
+      key: "transform",
+      value: function transform(chunk, controller) {
+        // Append new chunks to existing chunks.
+        this.chunks = this.chunks.concat(Array.from(chunk));
+        while (this.chunks.length > 0) {
+          // Skip until SFD occurred
+          var frameStart = this.chunks.findIndex(function (element) {
+            return element === SFD;
+          });
+          if (frameStart === -1) {
+            this.chunks = [];
+            break;
+          }
+          if (frameStart > 0) {
+            this.chunks = this.chunks.slice(frameStart);
+          }
+          // Read header
+          if (this.chunks.length < 5) {
+            break;
+          }
+          var type = this.chunks[1];
+          if (!VALID_RESPONSE_TYPES.has(type)) {
+            this.chunks.shift(); // Discard false SFD and re-sync
+            continue;
+          }
+          var ch = this.chunks[2] << 8 | this.chunks[3];
+          if (!VALID_CH_IDS.has(ch)) {
+            this.chunks.shift();
+            continue;
+          }
+          var valueLength = this.chunks[4];
+          if (valueLength > MAX_VALUE_LENGTH) {
+            this.chunks.shift();
+            continue;
+          }
+          var frameEnd = 5 + valueLength;
+          if (this.chunks.length < frameEnd + 1) {
+            break;
+          }
+          // Checksum
+          var checksum = this.chunks.slice(0, frameEnd).reduce(function (acc, cur) {
+            return acc + cur;
+          }, 0) % 0xFF;
+          if (checksum === this.chunks[frameEnd]) {
+            var value = new Uint8Array(this.chunks.slice(5, frameEnd));
+            this.chunks.splice(0, frameEnd + 1);
+            controller.enqueue({
+              ch: ch,
+              data: {
+                type: type,
+                value: value
+              }
+            });
+          } else {
+            this.chunks.shift(); // Remove bad SFD and re-sync
+          }
+        }
+      }
+    }, {
+      key: "flush",
+      value: function flush(controller) {
+        // When the stream is closed, delete any remaining chunks.
+        this.chunks = [];
+        controller.terminate();
+      }
+    }]);
+  }();
   /**
    * Class to communicate with device via USB serial-port using Web Serial API.
    */
@@ -4596,6 +4680,7 @@ function requireSerialWeb() {
      * @param {function} resetCallback - a callback for resetting extension state.
      */
     function WebSerial(runtime, extensionId, peripheralOptions, connectCallback) {
+      var _this = this;
       var resetCallback = arguments.length > 4 && arguments[4] !== undefined ? arguments[4] : null;
       _classCallCheck$1(this, WebSerial);
       /**
@@ -4627,6 +4712,14 @@ function requireSerialWeb() {
        * @type {Object.<number, function>}
        */
       this.notifyListeners = {};
+      this.reader = null;
+      this.writer = null;
+      this.readableStreamClosed = null;
+      this.dataReceiving = null;
+      this._writeChain = Promise.resolve();
+      this._onPortDisconnect = function (event) {
+        _this.onDisconnected(event);
+      };
       this.requestPeripheral();
     }
 
@@ -4638,19 +4731,19 @@ function requireSerialWeb() {
     return _createClass$1(WebSerial, [{
       key: "requestPeripheral",
       value: function requestPeripheral() {
-        var _this = this;
+        var _this2 = this;
         var promise = Promise.resolve();
         if (this.isConnected()) {
           promise = promise.then(function () {
-            return _this.disconnect();
+            return _this2.disconnect();
           });
         }
         return promise.then(function () {
-          navigator.serial.requestPort(_this._peripheralOptions).then(function (selected) {
-            _this.port = selected;
-            _this._runtime.connectPeripheral(_this._extensionId, null);
+          navigator.serial.requestPort(_this2._peripheralOptions).then(function (selected) {
+            _this2.port = selected;
+            _this2._runtime.connectPeripheral(_this2._extensionId, null);
           }).catch(function (e) {
-            _this._handleRequestError(e);
+            _this2._handleRequestError(e);
           });
         });
       }
@@ -4663,90 +4756,26 @@ function requireSerialWeb() {
       key: "connectPeripheral",
       value: function connectPeripheral(/* id */
       ) {
-        var _this2 = this;
+        var _this3 = this;
         if (!this.port) {
           throw new Error('device is not chosen');
         }
-        var ChValueTransformer = /*#__PURE__*/function () {
-          function ChValueTransformer() {
-            _classCallCheck$1(this, ChValueTransformer);
-            // A container for holding stream data until a new frame.
-            this.chunks = [];
-          }
-          return _createClass$1(ChValueTransformer, [{
-            key: "transform",
-            value: function transform(chunk, controller) {
-              // Append new chunks to existing chunks.
-              this.chunks = this.chunks.concat(Array.from(chunk));
-              // Split chunks into {ch: {type: value}.
-              // Skip until SFD occurred
-              var frameStart = this.chunks.findIndex(function (element) {
-                return element === SFD;
-              });
-              if (frameStart === -1) {
-                this.chunks = [];
-                return;
-              }
-              this.chunks = this.chunks.slice(frameStart);
-              // Read header
-              if (this.chunks.length < 5) {
-                return;
-              }
-              var type = this.chunks[1];
-              if (type > ChResponse.NOTIFY) {
-                this.chunks = []; // remove all until SFD + valid type
-                return;
-              }
-              var ch = this.chunks[2] << 8 | this.chunks[3];
-              var valueLength = this.chunks[4];
-              var frameEnd = 5 + valueLength;
-              if (this.chunks.length < frameEnd + 1) {
-                return;
-              }
-              var value = this.chunks.slice(5, frameEnd);
-              // Checksum
-              var checksum = this.chunks.slice(0, frameEnd).reduce(function (acc, cur) {
-                return acc + cur;
-              }) % 0xFF;
-              if (checksum === this.chunks[frameEnd]) {
-                // Received successfully
-                this.chunks.splice(0, frameEnd + 1);
-                controller.enqueue({
-                  ch: ch,
-                  data: {
-                    type: type,
-                    value: value
-                  }
-                });
-              } else {
-                // Error occurred
-                // log.debug(this.chunks); // debug
-                this.chunks.shift(); // Remove current SFD
-                return;
-              }
-            }
-          }, {
-            key: "flush",
-            value: function flush(controller) {
-              // When the stream is closed, delete any remaining chunks.
-              controller.terminate();
-            }
-          }]);
-        }();
-        this.port.open(this._serialOptions).then(function () {
+        this.chValues = {};
+        this._writeChain = Promise.resolve();
+        return this.port.open(this._serialOptions).then(function () {
           log.log("SerialPort: open");
-          _this2.state = 'open';
-          _this2.writer = _this2.port.writable.getWriter();
+          _this3.state = 'open';
+          _this3.writer = _this3.port.writable.getWriter();
           // eslint-disable-next-line no-undef
           var chValueTransformStream = new TransformStream(new ChValueTransformer());
-          _this2.readableStreamClosed = _this2.port.readable.pipeTo(chValueTransformStream.writable);
-          _this2.reader = chValueTransformStream.readable.getReader();
-          _this2.port.addEventListener('disconnect', function (event) {
-            _this2.onDisconnected(event);
-          });
-          _this2._runtime.emit(_this2._runtime.constructor.PERIPHERAL_CONNECTED);
-          _this2._connectCallback();
-          _this2.startReceiving();
+          _this3.readableStreamClosed = _this3.port.readable.pipeTo(chValueTransformStream.writable);
+          _this3.reader = chValueTransformStream.readable.getReader();
+          _this3.port.addEventListener('disconnect', _this3._onPortDisconnect);
+          _this3._runtime.emit(_this3._runtime.constructor.PERIPHERAL_CONNECTED);
+          _this3._connectCallback();
+          _this3.startReceiving();
+        }).catch(function (err) {
+          _this3._handleRequestError(err);
         });
       }
 
@@ -4759,6 +4788,7 @@ function requireSerialWeb() {
       key: "disconnect",
       value: (function () {
         var _disconnect = _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime.mark(function _callee() {
+          var settleWithin;
           return _regeneratorRuntime.wrap(function (_context) {
             while (1) switch (_context.prev = _context.next) {
               case 0:
@@ -4770,29 +4800,71 @@ function requireSerialWeb() {
               case 1:
                 this.state = 'closing';
                 this.stopReceiving();
-                _context.next = 2;
-                return this.reader.cancel();
-              case 2:
+                settleWithin = function settleWithin(promise) {
+                  var ms = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 50;
+                  if (!promise) return Promise.resolve();
+                  var timerId;
+                  return Promise.race([Promise.resolve(promise).catch(function () {}), new Promise(function (resolve) {
+                    timerId = setTimeout(resolve, ms);
+                  })]).finally(function () {
+                    clearTimeout(timerId);
+                  });
+                };
+                _context.prev = 2;
+                if (!this.reader) {
+                  _context.next = 3;
+                  break;
+                }
                 _context.next = 3;
-                return this.readableStreamClosed.catch(function () {/* Ignore the error */});
+                return settleWithin(this.reader.cancel());
               case 3:
-                this.writer.close();
+                if (!this.readableStreamClosed) {
+                  _context.next = 4;
+                  break;
+                }
                 _context.next = 4;
-                return this.writer.closed;
+                return settleWithin(this.readableStreamClosed);
               case 4:
+                if (!this.writer) {
+                  _context.next = 6;
+                  break;
+                }
                 _context.next = 5;
-                return this.port.close();
+                return settleWithin(this.writer.close());
               case 5:
+                if (!this.writer.closed) {
+                  _context.next = 6;
+                  break;
+                }
+                _context.next = 6;
+                return settleWithin(this.writer.closed);
+              case 6:
+                if (!this.port) {
+                  _context.next = 7;
+                  break;
+                }
+                if (typeof this.port.removeEventListener === 'function') {
+                  this.port.removeEventListener('disconnect', this._onPortDisconnect);
+                }
+                _context.next = 7;
+                return settleWithin(this.port.close());
+              case 7:
+                _context.prev = 7;
                 this.state = 'close';
                 this.reader = null;
                 this.writer = null;
+                this.readableStreamClosed = null;
                 this.port = null;
+                this.chValues = {};
+                this.notifyListeners = {};
+                this._writeChain = Promise.resolve();
                 this._runtime.emit(this._runtime.constructor.PERIPHERAL_DISCONNECTED);
-              case 6:
+                return _context.finish(7);
+              case 8:
               case "end":
                 return _context.stop();
             }
-          }, _callee, this);
+          }, _callee, this, [[2,, 7, 8]]);
         }));
         function disconnect() {
           return _disconnect.apply(this, arguments);
@@ -4816,27 +4888,38 @@ function requireSerialWeb() {
     }, {
       key: "receiveData",
       value: function receiveData() {
-        var _this3 = this;
+        var _this4 = this;
+        if (!this.reader) {
+          return Promise.resolve(true);
+        }
         return this.reader.read().then(function (result) {
           var value = result.value,
             done = result.done;
           if (done) {
-            _this3.reader.releaseLock();
+            if (_this4.reader && typeof _this4.reader.releaseLock === 'function') {
+              _this4.reader.releaseLock();
+            }
+            return true;
           }
           if (value) {
             var data = value.data;
             var ch = value.ch;
-            if (!_this3.chValues[ch]) {
-              _this3.chValues[ch] = {};
+            if (!_this4.chValues[ch]) {
+              _this4.chValues[ch] = {};
             }
-            _this3.chValues[ch][data.type] = data.value;
+            _this4.chValues[ch][data.type] = data.value;
             if (data.type === ChResponse.NOTIFY) {
-              if (ch in _this3.notifyListeners) {
-                _this3.notifyListeners[ch](uint8ArrayToBase64(data.value));
+              var listener = _this4.notifyListeners[ch];
+              if (typeof listener === 'function') {
+                try {
+                  listener(uint8ArrayToBase64(data.value));
+                } catch (err) {
+                  log.debug(err);
+                }
               }
             }
-            // log.debug({ch: ch, type: data.type, value: data.value});
           }
+          return false;
         });
       }
 
@@ -4846,14 +4929,19 @@ function requireSerialWeb() {
     }, {
       key: "startReceiving",
       value: function startReceiving() {
-        var _this4 = this;
+        var _this5 = this;
         this.dataReceiving = window.setTimeout(function () {
-          if (_this4.state !== 'open') return;
-          _this4.receiveData().then(function () {
+          if (_this5.state !== 'open') return;
+          _this5.receiveData().then(function (done) {
+            if (_this5.state !== 'open') return;
+            if (done) {
+              _this5.handleDisconnectError(new Error('serial stream closed'));
+              return;
+            }
             // start again
-            _this4.startReceiving();
-          }).catch(function () {
-            _this4.handleDisconnectError();
+            _this5.startReceiving();
+          }).catch(function (err) {
+            _this5.handleDisconnectError(err);
           });
         }, this.receivingInterval);
       }
@@ -4869,23 +4957,34 @@ function requireSerialWeb() {
       }
 
       /**
-       * Send data to the device.
+       * Send data to the device (serialized).
        * @param {Uint8Array} data - data to send
        * @returns {Promise} - a Promise which will resolve write process was done
        */
     }, {
       key: "sendData",
       value: function sendData(data) {
-        var _this5 = this;
-        return this.writer.ready.then(function () {
-          return _this5.writer.write(data);
-        }).then(function () {
-          return new Promise(function (resolve) {
-            setTimeout(function () {
-              return resolve();
-            }, _this5.sendDataInterval); // Wait for receiving process in micro:bit
+        var _this6 = this;
+        var run = function run() {
+          if (_this6.state !== 'open' || !_this6.writer) {
+            return Promise.reject(new Error('port is not opened'));
+          }
+          return _this6.writer.ready.then(function () {
+            if (_this6.state !== 'open' || !_this6.writer) {
+              throw new Error('port is not opened');
+            }
+            return _this6.writer.write(data);
+          }).then(function () {
+            return new Promise(function (resolve) {
+              setTimeout(function () {
+                return resolve();
+              }, _this6.sendDataInterval); // Wait for receiving process in micro:bit
+            });
           });
-        });
+        };
+        var next = this._writeChain.then(run, run);
+        this._writeChain = next.catch(function () {});
+        return next;
       }
 
       /**
@@ -4907,23 +5006,26 @@ function requireSerialWeb() {
     }, {
       key: "readCh",
       value: function readCh(ch) {
-        var _this6 = this;
+        var _this7 = this;
         if (this.state !== 'open') {
           return Promise.reject(new Error('port is not opened'));
         }
-        return new Promise(function (resolve) {
+        return new Promise(function (resolve, reject) {
           var dataFrame = new Uint8Array(4);
           dataFrame[0] = SFD;
           dataFrame[1] = ChRequest.READ;
           dataFrame[2] = ch >> 8;
           dataFrame[3] = ch & 0xFF;
-          if (_this6.chValues[ch]) {
-            _this6.chValues[ch][ChResponse.READ] = null;
+          if (_this7.chValues[ch]) {
+            _this7.chValues[ch][ChResponse.READ] = null;
           }
-          _this6.sendData(dataFrame).then(function () {
+          _this7.sendData(dataFrame).then(function () {
             var checkInterval = 10;
             var _check = function check(count) {
-              var received = _this6.chValues[ch];
+              if (_this7.state !== 'open') {
+                return resolve(null);
+              }
+              var received = _this7.chValues[ch];
               if (received && received[ChResponse.READ]) {
                 return resolve({
                   message: uint8ArrayToBase64(received[ChResponse.READ])
@@ -4938,7 +5040,7 @@ function requireSerialWeb() {
               }, checkInterval);
             };
             _check(50);
-          });
+          }).catch(reject);
         });
       }
 
@@ -4954,7 +5056,7 @@ function requireSerialWeb() {
     }, {
       key: "read",
       value: function read(serviceId, characteristicId) {
-        var _this7 = this;
+        var _this8 = this;
         var optStartNotifications = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : false;
         var onCharacteristicChanged = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : null;
         var ch = SERIAL_CH_ID[characteristicId];
@@ -4962,11 +5064,12 @@ function requireSerialWeb() {
         0x0102 /* Motion */];
         if (constantUpdatingCh.includes(ch)) {
           // Return already received values because rapid repeating requests will make the port freeze.
-          if (!this.chValues[ch]) {
+          var received = this.chValues[ch] && this.chValues[ch][ChResponse.READ];
+          if (!received) {
             return Promise.resolve(null);
           }
           return Promise.resolve({
-            message: uint8ArrayToBase64(this.chValues[ch][ChResponse.READ])
+            message: uint8ArrayToBase64(received)
           });
         }
         var _readRetry = function readRetry(count) {
@@ -4976,10 +5079,10 @@ function requireSerialWeb() {
               log.debug("read ch: ".concat(ch, " dose not response"));
               return;
             }
-            _this7.readCh(ch).then(function (result) {
+            _this8.readCh(ch).then(function (result) {
               if (result) {
                 if (optStartNotifications) {
-                  _this7.startNotifications(serviceId, characteristicId, onCharacteristicChanged).then(function () {
+                  _this8.startNotifications(serviceId, characteristicId, onCharacteristicChanged).then(function () {
                     return resolve(result);
                   });
                   return;
@@ -4999,7 +5102,7 @@ function requireSerialWeb() {
         };
         return _readRetry(2).catch(function (err) {
           log.debug(err);
-          _this7.handleDisconnectError(err);
+          _this8.handleDisconnectError(err);
           return;
         });
       }
@@ -5014,11 +5117,11 @@ function requireSerialWeb() {
     }, {
       key: "writeCh",
       value: function writeCh(ch, value, withResponse) {
-        var _this8 = this;
+        var _this9 = this;
         if (this.state !== 'open') {
           return Promise.reject(new Error('port is not opened'));
         }
-        return new Promise(function (resolve) {
+        return new Promise(function (resolve, reject) {
           var header = new Uint8Array(5);
           header[0] = SFD;
           header[1] = withResponse ? ChRequest.WRITE_RESPONSE : ChRequest.WRITE;
@@ -5028,12 +5131,15 @@ function requireSerialWeb() {
           var dataFrame = new Uint8Array([].concat(_toConsumableArray$1(header), _toConsumableArray$1(value), [0]));
           dataFrame[dataFrame.length - 1] = dataFrame.reduce(function (acc, cur) {
             return acc + cur;
-          }) % 0xFF;
+          }, 0) % 0xFF;
           if (withResponse) {
-            _this8.sendData(dataFrame).then(function () {
+            _this9.sendData(dataFrame).then(function () {
               var checkInterval = 10;
               var _check2 = function check(count) {
-                var received = _this8.chValues[ch];
+                if (_this9.state !== 'open') {
+                  return resolve(false);
+                }
+                var received = _this9.chValues[ch];
                 if (received && received[ChResponse.WRITE_RESPONSE]) {
                   return resolve(received[ChResponse.WRITE_RESPONSE][0] === 1);
                 }
@@ -5046,11 +5152,11 @@ function requireSerialWeb() {
                 }, checkInterval);
               };
               _check2(20);
-            });
+            }).catch(reject);
           } else {
-            _this8.sendData(dataFrame).then(function () {
+            _this9.sendData(dataFrame).then(function () {
               return resolve(true);
-            });
+            }).catch(reject);
           }
         });
       }
@@ -5068,7 +5174,7 @@ function requireSerialWeb() {
     }, {
       key: "write",
       value: function write(serviceId, characteristicId, message) {
-        var _this9 = this;
+        var _this0 = this;
         var encoding = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : null;
         var withResponse = arguments.length > 4 && arguments[4] !== undefined ? arguments[4] : null;
         withResponse = false; // true for noise tolerance on serial-port.
@@ -5084,7 +5190,7 @@ function requireSerialWeb() {
               log.debug("write ch: ".concat(ch, " dose not response"));
               return;
             }
-            _this9.writeCh(ch, value, withResponse).then(function (result) {
+            _this0.writeCh(ch, value, withResponse).then(function (result) {
               if (result) {
                 resolve(result);
                 return;
@@ -5101,7 +5207,7 @@ function requireSerialWeb() {
         };
         return _writeRetry(2).catch(function (err) {
           log.debug(err);
-          _this9.handleDisconnectError(err);
+          _this0.handleDisconnectError(err);
           return;
         });
       }
@@ -5121,15 +5227,15 @@ function requireSerialWeb() {
       key: "handleDisconnectError",
       value: function handleDisconnectError(/* e */
       ) {
-        var _this0 = this;
+        var _this1 = this;
         if (this.state !== 'open') return;
-        this.disconnect().then(function () {
-          if (_this0._resetCallback) {
-            _this0._resetCallback();
+        this.disconnect().finally(function () {
+          if (_this1._resetCallback) {
+            _this1._resetCallback();
           }
-          _this0._runtime.emit(_this0._runtime.constructor.PERIPHERAL_CONNECTION_LOST_ERROR, {
+          _this1._runtime.emit(_this1._runtime.constructor.PERIPHERAL_CONNECTION_LOST_ERROR, {
             message: "Scratch lost connection to",
-            extensionId: _this0._extensionId
+            extensionId: _this1._extensionId
           });
         });
       }
@@ -5156,6 +5262,7 @@ function requireSerialWeb() {
       }
     }]);
   }();
+  WebSerial.ChValueTransformer = ChValueTransformer;
   serialWeb = WebSerial;
   return serialWeb;
 }
@@ -5244,6 +5351,859 @@ var parseMotionData = function parseMotionData(dataView) {
     magneticForce: magneticForce
   };
 };
+
+function _defineProperty(e, r, t) {
+  return (r = toPropertyKey$1(r)) in e ? Object.defineProperty(e, r, {
+    value: t,
+    enumerable: true,
+    configurable: true,
+    writable: true
+  }) : e[r] = t, e;
+}
+
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), true).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+var CHAR_NAMES = {
+  '0b500100-607f-4151-9091-7d008d6ffc5c': 'COMMAND',
+  '0b500101-607f-4151-9091-7d008d6ffc5c': 'STATE',
+  '0b500102-607f-4151-9091-7d008d6ffc5c': 'MOTION',
+  '0b500110-607f-4151-9091-7d008d6ffc5c': 'PIN_EVENT',
+  '0b500111-607f-4151-9091-7d008d6ffc5c': 'ACTION_EVENT',
+  '0b500120-607f-4151-9091-7d008d6ffc5c': 'ANALOG_0',
+  '0b500121-607f-4151-9091-7d008d6ffc5c': 'ANALOG_1',
+  '0b500122-607f-4151-9091-7d008d6ffc5c': 'ANALOG_2',
+  '0b500130-607f-4151-9091-7d008d6ffc5c': 'MESSAGE'
+};
+var DEFAULT_MAX_ENTRIES = 2000;
+var round2 = function round2(value) {
+  return Math.round(value * 100) / 100;
+};
+var defaultNow = function defaultNow() {
+  if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
+    return performance.now();
+  }
+  return Date.now();
+};
+
+/**
+ * Resolve a GATT characteristic UUID into a short human-readable name.
+ * @param {?string} uuid - characteristic UUID string.
+ * @returns {?string} short characteristic name or lowercased UUID.
+ */
+var resolveCharacteristicName = function resolveCharacteristicName(uuid) {
+  if (!uuid) return null;
+  var normalized = String(uuid).toLowerCase();
+  return CHAR_NAMES[normalized] || normalized;
+};
+
+/**
+ * Check whether browser-side BLE debug telemetry is enabled.
+ * @returns {boolean} true if enabled via query string or window global.
+ */
+var isDebugEnabled = function isDebugEnabled() {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  var dbg = window.__MBIT_MORE_DEBUG__;
+  if (dbg === true) {
+    return true;
+  }
+  if (_typeof$2(dbg) === 'object' && dbg !== null) {
+    return dbg.enabled !== false;
+  }
+  if (window.location && window.location.search) {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var value = params.get('mbitMoreDebug');
+      return value === '1' || value === 'true';
+    } catch (err) {
+      return false;
+    }
+  }
+  return false;
+};
+var bytesToHex = function bytesToHex(bytes) {
+  var parts = [];
+  for (var i = 0; i < bytes.length; i++) {
+    parts.push(bytes[i].toString(16).padStart(2, '0'));
+  }
+  return parts.join('');
+};
+var decodeBase64Bytes = function decodeBase64Bytes(str) {
+  if (typeof atob === 'function') {
+    var raw = atob(str);
+    var bytes = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) {
+      bytes[i] = raw.charCodeAt(i) & 0xff;
+    }
+    return bytes;
+  }
+  if (typeof Buffer !== 'undefined') {
+    return new Uint8Array(Buffer.from(str, 'base64'));
+  }
+  return null;
+};
+
+/**
+ * Convert a base64 string or binary buffer into hex string and byte length.
+ * @param {*} payload - incoming or outgoing payload.
+ * @param {string} [encoding] - payload encoding hint.
+ * @returns {{hex: ?string, len: ?number}} hex representation and byte length.
+ */
+var payloadToHexAndLen = function payloadToHexAndLen(payload) {
+  var encoding = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 'base64';
+  if (payload === null || payload === undefined) {
+    return {
+      hex: null,
+      len: null
+    };
+  }
+  try {
+    var bytes = null;
+    if (typeof payload === 'string') {
+      if (!encoding || encoding === 'base64') {
+        bytes = decodeBase64Bytes(payload);
+      } else {
+        var chars = new Uint8Array(payload.length);
+        for (var i = 0; i < payload.length; i++) {
+          chars[i] = payload.charCodeAt(i) & 0xff;
+        }
+        bytes = chars;
+      }
+    } else if (payload instanceof ArrayBuffer) {
+      bytes = new Uint8Array(payload);
+    } else if (ArrayBuffer.isView(payload)) {
+      bytes = new Uint8Array(payload.buffer, payload.byteOffset, payload.byteLength);
+    } else if (Array.isArray(payload)) {
+      bytes = new Uint8Array(payload);
+    }
+    if (!bytes) {
+      return {
+        hex: null,
+        len: null
+      };
+    }
+    return {
+      hex: bytesToHex(bytes),
+      len: bytes.length
+    };
+  } catch (err) {
+    return {
+      hex: null,
+      len: null
+    };
+  }
+};
+var formatError = function formatError(err) {
+  if (err === null || err === undefined) return null;
+  if (typeof err === 'string') return err;
+  if (_typeof$2(err) === 'object') {
+    if (err.message) {
+      return err.name ? "".concat(err.name, ": ").concat(err.message) : String(err.message);
+    }
+    if (err.name) {
+      return String(err.name);
+    }
+  }
+  return String(err);
+};
+var computeRttStats = function computeRttStats(values) {
+  if (values.length === 0) {
+    return null;
+  }
+  var sorted = values.slice().sort(function (a, b) {
+    return a - b;
+  });
+  var sum = 0;
+  for (var i = 0; i < sorted.length; i++) {
+    sum += sorted[i];
+  }
+  var p50Index = Math.min(sorted.length - 1, Math.max(0, Math.ceil(0.5 * sorted.length) - 1));
+  var p95Index = Math.min(sorted.length - 1, Math.max(0, Math.ceil(0.95 * sorted.length) - 1));
+  return {
+    count: sorted.length,
+    avgMs: round2(sum / sorted.length),
+    p50Ms: round2(sorted[p50Index]),
+    p95Ms: round2(sorted[p95Index]),
+    maxMs: round2(sorted[sorted.length - 1])
+  };
+};
+
+/**
+ * Ring-buffer telemetry store for browser-side BLE/Serial transport tracing.
+ */
+var DebugTraceStore = /*#__PURE__*/function () {
+  /**
+   * @param {object} [options] - configuration options.
+   * @param {number} [options.maxEntries=2000] - maximum ring-buffer capacity.
+   * @param {function(): number} [options.now] - high-resolution clock function in ms.
+   * @param {?string} [options.route] - transport route name ('ble' | 'serial').
+   */
+  function DebugTraceStore() {
+    var options = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
+    _classCallCheck$1(this, DebugTraceStore);
+    this.maxEntries = options.maxEntries > 0 ? options.maxEntries : DEFAULT_MAX_ENTRIES;
+    this._now = typeof options.now === 'function' ? options.now : defaultNow;
+    this._route = options.route || null;
+    this._entries = [];
+    this._droppedEntries = 0;
+    this._seq = 0;
+    this._maxInFlight = 0;
+  }
+
+  /**
+   * Append an operation record to the ring buffer.
+   * @param {object} data - telemetry fields.
+   * @returns {object} stored entry object.
+   */
+  return _createClass$1(DebugTraceStore, [{
+    key: "record",
+    value: function record(data) {
+      this._seq += 1;
+      var inFlightCount = typeof data.inFlightCount === 'number' ? data.inFlightCount : 0;
+      if (inFlightCount > this._maxInFlight) {
+        this._maxInFlight = inFlightCount;
+      }
+      var route = data.route || this._route || null;
+      if (route) {
+        this._route = route;
+      }
+      var entry = {
+        seq: this._seq,
+        ts: typeof data.ts === 'number' ? round2(data.ts) : round2(this._now()),
+        wallTs: typeof data.wallTs === 'number' ? data.wallTs : Date.now(),
+        route: route,
+        op: data.op,
+        ch: data.ch === undefined ? null : data.ch,
+        rttMs: typeof data.rttMs === 'number' ? round2(data.rttMs) : null,
+        payloadHex: data.payloadHex === undefined ? null : data.payloadHex,
+        payloadLen: typeof data.payloadLen === 'number' ? data.payloadLen : null,
+        bleBusyAtStart: data.bleBusyAtStart === undefined ? null : data.bleBusyAtStart,
+        inFlightCount: inFlightCount,
+        contention: inFlightCount > 1,
+        error: data.error === undefined ? null : data.error
+      };
+      this._entries.push(entry);
+      if (this._entries.length > this.maxEntries) {
+        this._entries.shift();
+        this._droppedEntries += 1;
+      }
+      return entry;
+    }
+
+    /**
+     * Return buffered trace entries, optionally filtered.
+     * @param {object} [filter] - optional filter criteria.
+     * @param {string} [filter.op] - filter by operation name.
+     * @param {string} [filter.ch] - filter by characteristic short name.
+     * @param {boolean} [filter.errorsOnly] - keep only entries with errors.
+     * @param {boolean} [filter.contentionOnly] - keep only entries with inFlightCount > 1.
+     * @param {number} [filter.limit] - keep only the trailing N entries.
+     * @returns {Array<object>} shallow-copied trace entries.
+     */
+  }, {
+    key: "getEntries",
+    value: function getEntries() {
+      var filter = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
+      var result = [];
+      for (var i = 0; i < this._entries.length; i++) {
+        var entry = this._entries[i];
+        if (filter.op && entry.op !== filter.op) continue;
+        if (filter.ch && entry.ch !== filter.ch) continue;
+        if (filter.errorsOnly && !entry.error) continue;
+        if (filter.contentionOnly && !entry.contention) continue;
+        result.push(_objectSpread({}, entry));
+      }
+      if (typeof filter.limit === 'number' && filter.limit >= 0) {
+        return filter.limit === 0 ? [] : result.slice(-filter.limit);
+      }
+      return result;
+    }
+
+    /**
+     * Compute aggregate summary metrics over buffered entries.
+     * @returns {object} summary metrics.
+     */
+  }, {
+    key: "getSummary",
+    value: function getSummary() {
+      var countsByOp = {};
+      var countsByCh = {};
+      var rttValuesByOp = {};
+      var rttValuesByCh = {};
+      var errors = [];
+      var contentionCount = 0;
+      var maxInFlight = this._maxInFlight;
+      for (var i = 0; i < this._entries.length; i++) {
+        var e = this._entries[i];
+        countsByOp[e.op] = (countsByOp[e.op] || 0) + 1;
+        if (e.ch) {
+          countsByCh[e.ch] = (countsByCh[e.ch] || 0) + 1;
+        }
+        if (typeof e.rttMs === 'number') {
+          if (!rttValuesByOp[e.op]) rttValuesByOp[e.op] = [];
+          rttValuesByOp[e.op].push(e.rttMs);
+          if (e.ch) {
+            if (!rttValuesByCh[e.ch]) rttValuesByCh[e.ch] = [];
+            rttValuesByCh[e.ch].push(e.rttMs);
+          }
+        }
+        if (e.contention) {
+          contentionCount += 1;
+        }
+        if (e.inFlightCount > maxInFlight) {
+          maxInFlight = e.inFlightCount;
+        }
+        if (e.error) {
+          errors.push(_objectSpread({}, e));
+        }
+      }
+      var rttByOp = {};
+      var opKeys = Object.keys(rttValuesByOp);
+      for (var _i = 0; _i < opKeys.length; _i++) {
+        var k = opKeys[_i];
+        rttByOp[k] = computeRttStats(rttValuesByOp[k]);
+      }
+      var rttByCh = {};
+      var chKeys = Object.keys(rttValuesByCh);
+      for (var _i2 = 0; _i2 < chKeys.length; _i2++) {
+        var _k = chKeys[_i2];
+        rttByCh[_k] = computeRttStats(rttValuesByCh[_k]);
+      }
+      return {
+        totalEntries: this._entries.length,
+        droppedEntries: this._droppedEntries,
+        route: this._route,
+        countsByOp: countsByOp,
+        countsByCh: countsByCh,
+        rttByOp: rttByOp,
+        rttByCh: rttByCh,
+        contentionCount: contentionCount,
+        maxInFlight: maxInFlight,
+        errorCount: errors.length,
+        recentErrors: errors.slice(-10)
+      };
+    }
+
+    /**
+     * Export buffered trace and summary as a JSON string.
+     * @param {object} [options] - export options.
+     * @param {boolean} [options.download=false] - trigger browser JSON file download.
+     * @param {boolean} [options.copy=false] - copy JSON string to clipboard if available.
+     * @returns {string} formatted JSON string.
+     */
+  }, {
+    key: "exportTrace",
+    value: function exportTrace() {
+      var options = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
+      var payload = {
+        exportedAt: new Date().toISOString(),
+        userAgent: typeof navigator !== 'undefined' && navigator.userAgent || null,
+        summary: this.getSummary(),
+        entries: this.getEntries()
+      };
+      var json = JSON.stringify(payload, null, 2);
+      if (options && options.download === true && typeof document !== 'undefined' && typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+        var stamp = payload.exportedAt.replace(/[:.]/g, '-');
+        var blob = new Blob([json], {
+          type: 'application/json'
+        });
+        var url = URL.createObjectURL(blob);
+        var anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = "mbit-more-trace-".concat(stamp, ".json");
+        document.body.appendChild(anchor);
+        anchor.click();
+        document.body.removeChild(anchor);
+        if (typeof URL.revokeObjectURL === 'function') {
+          URL.revokeObjectURL(url);
+        }
+      }
+      if (options && options.copy === true && typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(json).catch(function () {
+          return null;
+        });
+      }
+      return json;
+    }
+
+    /**
+     * Clear all stored trace entries and counters.
+     */
+  }, {
+    key: "clear",
+    value: function clear() {
+      this._entries = [];
+      this._droppedEntries = 0;
+      this._seq = 0;
+      this._maxInFlight = 0;
+    }
+  }]);
+}();
+var resolveSharedStore = function resolveSharedStore(options) {
+  if (options.store) {
+    return options.store;
+  }
+  var existing = typeof window !== 'undefined' ? window.__MBIT_MORE_DEBUG__ : null;
+  if (existing && _typeof$2(existing) === 'object' && existing._store instanceof DebugTraceStore) {
+    return existing._store;
+  }
+  var maxEntries = existing && _typeof$2(existing) === 'object' && typeof existing.maxEntries === 'number' ? existing.maxEntries : options.maxEntries;
+  return new DebugTraceStore({
+    maxEntries: maxEntries,
+    now: options.now,
+    route: options.route
+  });
+};
+var exposeGlobalApi = function exposeGlobalApi(store) {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  window.__MBIT_MORE_DEBUG__ = {
+    enabled: true,
+    version: 1,
+    _store: store,
+    getSummary: function getSummary() {
+      return store.getSummary();
+    },
+    getEntries: function getEntries(filter) {
+      return store.getEntries(filter);
+    },
+    exportTrace: function exportTrace(exportOptions) {
+      return store.exportTrace(exportOptions);
+    },
+    clear: function clear() {
+      return store.clear();
+    }
+  };
+};
+
+/**
+ * Wrap a BLE or WebSerial transport instance with lightweight telemetry logging.
+ * @param {object} transport - underlying transport instance (`BLE` or `WebSerial`).
+ * @param {object} [options] - wrapper options.
+ * @param {string} [options.route] - transport route ('ble' | 'serial').
+ * @param {function(): boolean} [options.getBleBusy] - callback returning current bleBusy flag.
+ * @param {DebugTraceStore} [options.store] - optional pre-created trace store.
+ * @param {number} [options.maxEntries] - ring-buffer capacity if creating store.
+ * @param {function(): number} [options.now] - high-res clock override for tests.
+ * @param {boolean} [options.exposeGlobal=true] - whether to attach Console API to window.
+ * @returns {object} wrapped transport delegating all 7 BLE/Serial methods.
+ */
+var wrapTransport = function wrapTransport(transport) {
+  var options = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
+  if (!transport) {
+    return transport;
+  }
+  var store = resolveSharedStore(options);
+  if (options.exposeGlobal !== false) {
+    exposeGlobalApi(store);
+  }
+  var now = typeof options.now === 'function' ? options.now : store._now;
+  var getBleBusy = typeof options.getBleBusy === 'function' ? options.getBleBusy : null;
+  var route = options.route || null;
+  var inFlightCount = 0;
+  var currentBleBusy = function currentBleBusy() {
+    return getBleBusy ? Boolean(getBleBusy()) : null;
+  };
+  return {
+    connectPeripheral: function connectPeripheral(id) {
+      var startTs = now();
+      var entry = store.record({
+        ts: startTs,
+        route: route,
+        op: 'connect',
+        ch: null,
+        rttMs: null,
+        payloadHex: null,
+        payloadLen: null,
+        bleBusyAtStart: currentBleBusy(),
+        inFlightCount: inFlightCount,
+        error: null
+      });
+      var result;
+      try {
+        result = transport.connectPeripheral(id);
+      } catch (err) {
+        entry.rttMs = round2(now() - startTs);
+        entry.error = formatError(err);
+        throw err;
+      }
+      if (result && typeof result.then === 'function') {
+        return result.then(function (value) {
+          entry.rttMs = round2(now() - startTs);
+          return value;
+        }, function (err) {
+          entry.rttMs = round2(now() - startTs);
+          entry.error = formatError(err);
+          throw err;
+        });
+      }
+      entry.rttMs = round2(now() - startTs);
+      return result;
+    },
+    disconnect: function disconnect() {
+      var startTs = now();
+      var entry = store.record({
+        ts: startTs,
+        route: route,
+        op: 'disconnect',
+        ch: null,
+        rttMs: null,
+        payloadHex: null,
+        payloadLen: null,
+        bleBusyAtStart: currentBleBusy(),
+        inFlightCount: inFlightCount,
+        error: null
+      });
+      try {
+        var result = transport.disconnect();
+        entry.rttMs = round2(now() - startTs);
+        return result;
+      } catch (err) {
+        entry.rttMs = round2(now() - startTs);
+        entry.error = formatError(err);
+        throw err;
+      }
+    },
+    isConnected: function isConnected() {
+      return transport.isConnected();
+    },
+    read: function read(serviceId, characteristicId, optStartNotifications, onCharacteristicChanged) {
+      var startTs = now();
+      var bleBusyAtStart = currentBleBusy();
+      inFlightCount += 1;
+      var entry = store.record({
+        ts: startTs,
+        route: route,
+        op: 'read',
+        ch: resolveCharacteristicName(characteristicId),
+        rttMs: null,
+        payloadHex: null,
+        payloadLen: null,
+        bleBusyAtStart: bleBusyAtStart,
+        inFlightCount: inFlightCount,
+        error: null
+      });
+      var settled = false;
+      var finishSuccess = function finishSuccess(result) {
+        if (!settled) {
+          settled = true;
+          inFlightCount = Math.max(0, inFlightCount - 1);
+          entry.rttMs = round2(now() - startTs);
+          if (result && result.message !== undefined) {
+            var parsed = payloadToHexAndLen(result.message, 'base64');
+            entry.payloadHex = parsed.hex;
+            entry.payloadLen = parsed.len;
+          }
+        }
+        return result;
+      };
+      var finishError = function finishError(err) {
+        if (!settled) {
+          settled = true;
+          inFlightCount = Math.max(0, inFlightCount - 1);
+          entry.rttMs = round2(now() - startTs);
+          entry.error = formatError(err);
+        }
+        throw err;
+      };
+      var resultPromise;
+      try {
+        resultPromise = transport.read(serviceId, characteristicId, optStartNotifications, onCharacteristicChanged);
+      } catch (syncErr) {
+        finishError(syncErr);
+      }
+      return Promise.resolve(resultPromise).then(finishSuccess, finishError);
+    },
+    write: function write(serviceId, characteristicId, message, encoding, withResponse) {
+      var startTs = now();
+      var bleBusyAtStart = currentBleBusy();
+      var parsed = payloadToHexAndLen(message, encoding);
+      inFlightCount += 1;
+      var entry = store.record({
+        ts: startTs,
+        route: route,
+        op: 'write',
+        ch: resolveCharacteristicName(characteristicId),
+        rttMs: null,
+        payloadHex: parsed.hex,
+        payloadLen: parsed.len,
+        bleBusyAtStart: bleBusyAtStart,
+        inFlightCount: inFlightCount,
+        error: null
+      });
+      var settled = false;
+      var finishSuccess = function finishSuccess(result) {
+        if (!settled) {
+          settled = true;
+          inFlightCount = Math.max(0, inFlightCount - 1);
+          entry.rttMs = round2(now() - startTs);
+        }
+        return result;
+      };
+      var finishError = function finishError(err) {
+        if (!settled) {
+          settled = true;
+          inFlightCount = Math.max(0, inFlightCount - 1);
+          entry.rttMs = round2(now() - startTs);
+          entry.error = formatError(err);
+        }
+        throw err;
+      };
+      var resultPromise;
+      try {
+        resultPromise = transport.write(serviceId, characteristicId, message, encoding, withResponse);
+      } catch (syncErr) {
+        finishError(syncErr);
+      }
+      return Promise.resolve(resultPromise).then(finishSuccess, finishError);
+    },
+    startNotifications: function startNotifications(serviceId, characteristicId, onCharacteristicChanged) {
+      var startTs = now();
+      var chName = resolveCharacteristicName(characteristicId);
+      var startEntry = store.record({
+        ts: startTs,
+        route: route,
+        op: 'startNotifications',
+        ch: chName,
+        rttMs: null,
+        payloadHex: null,
+        payloadLen: null,
+        bleBusyAtStart: currentBleBusy(),
+        inFlightCount: inFlightCount,
+        error: null
+      });
+      var wrappedCallback = typeof onCharacteristicChanged === 'function' ? function (msg) {
+        var parsed = payloadToHexAndLen(msg, 'base64');
+        var notifyEntry = store.record({
+          route: route,
+          op: 'notify',
+          ch: chName,
+          rttMs: null,
+          payloadHex: parsed.hex,
+          payloadLen: parsed.len,
+          bleBusyAtStart: currentBleBusy(),
+          inFlightCount: inFlightCount,
+          error: null
+        });
+        try {
+          return onCharacteristicChanged(msg);
+        } catch (err) {
+          notifyEntry.error = formatError(err);
+          throw err;
+        }
+      } : onCharacteristicChanged;
+      var result;
+      try {
+        result = transport.startNotifications(serviceId, characteristicId, wrappedCallback);
+      } catch (err) {
+        startEntry.rttMs = round2(now() - startTs);
+        startEntry.error = formatError(err);
+        throw err;
+      }
+      if (result && typeof result.then === 'function') {
+        return result.then(function (value) {
+          startEntry.rttMs = round2(now() - startTs);
+          return value;
+        }, function (err) {
+          startEntry.rttMs = round2(now() - startTs);
+          startEntry.error = formatError(err);
+          throw err;
+        });
+      }
+      startEntry.rttMs = round2(now() - startTs);
+      return result;
+    },
+    handleDisconnectError: function handleDisconnectError(error) {
+      store.record({
+        route: route,
+        op: 'disconnectError',
+        ch: null,
+        rttMs: null,
+        payloadHex: null,
+        payloadLen: null,
+        bleBusyAtStart: currentBleBusy(),
+        inFlightCount: inFlightCount,
+        error: formatError(error)
+      });
+      return transport.handleDisconnectError(error);
+    }
+  };
+};
+
+/**
+ * Wrap the transport only when debug telemetry is enabled; otherwise return it unchanged.
+ * @param {object} transport - underlying transport instance.
+ * @param {object} [options] - wrapper options passed to wrapTransport.
+ * @returns {object} original transport or wrapped transport.
+ */
+var wrapTransportIfDebug = function wrapTransportIfDebug(transport) {
+  var options = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
+  if (!isDebugEnabled()) {
+    return transport;
+  }
+  return wrapTransport(transport, options);
+};
+
+/**
+ * Priority levels for serialized GATT/transport operations.
+ * @readonly
+ * @enum {number}
+ */
+var GattPriority = {
+  HIGH: 0,
+  LOW: 1
+};
+
+/**
+ * Serialized, priority-aware async queue ensuring at most one in-flight
+ * transport operation at a time and epoch-safe cancellation on disconnect.
+ */
+var GattQueue = /*#__PURE__*/function () {
+  /**
+   * @param {object} [options] - queue options.
+   * @param {number} [options.maxQueueSize=64] - maximum pending task count.
+   */
+  function GattQueue() {
+    var _ref = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {},
+      _ref$maxQueueSize = _ref.maxQueueSize,
+      maxQueueSize = _ref$maxQueueSize === void 0 ? 64 : _ref$maxQueueSize;
+    _classCallCheck$1(this, GattQueue);
+    this._highQueue = [];
+    this._lowQueue = [];
+    this._active = false;
+    this._activeCancel = null;
+    this._epoch = 0;
+    this._maxQueueSize = maxQueueSize;
+  }
+
+  /**
+   * Current generation epoch incremented on every clear().
+   * @returns {number}
+   */
+  return _createClass$1(GattQueue, [{
+    key: "epoch",
+    get: function get() {
+      return this._epoch;
+    }
+
+    /**
+     * Number of queued tasks waiting to start.
+     * @returns {number}
+     */
+  }, {
+    key: "pendingCount",
+    get: function get() {
+      return this._highQueue.length + this._lowQueue.length;
+    }
+
+    /**
+     * Whether an operation is currently active or waiting in queue.
+     * @returns {boolean}
+     */
+  }, {
+    key: "isBusy",
+    value: function isBusy() {
+      return this._active || this._highQueue.length > 0 || this._lowQueue.length > 0;
+    }
+
+    /**
+     * Enqueue an async operation for exclusive execution.
+     * @param {function(): Promise<*>} taskFn - async task factory.
+     * @param {object} [options] - enqueue options.
+     * @param {number} [options.priority=GattPriority.HIGH] - priority level.
+     * @param {*} [options.onCancel] - value resolved if cancelled via clear() or overflow.
+     * @returns {Promise<*>}
+     */
+  }, {
+    key: "enqueue",
+    value: function enqueue(taskFn) {
+      var _this = this;
+      var options = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
+      var priority = options.priority === undefined ? GattPriority.HIGH : options.priority;
+      var onCancel = options.onCancel;
+      if (this.pendingCount >= this._maxQueueSize) {
+        return Promise.resolve(onCancel);
+      }
+      return new Promise(function (resolve, reject) {
+        var item = {
+          taskFn: taskFn,
+          resolve: resolve,
+          reject: reject,
+          onCancel: onCancel
+        };
+        if (priority === GattPriority.LOW) {
+          _this._lowQueue.push(item);
+        } else {
+          _this._highQueue.push(item);
+        }
+        _this._drain();
+      });
+    }
+
+    /**
+     * Start the next queued operation if idle.
+     * @private
+     */
+  }, {
+    key: "_drain",
+    value: function _drain() {
+      var _this2 = this;
+      if (this._active) return;
+      var item = this._highQueue.shift() || this._lowQueue.shift();
+      if (!item) return;
+      this._active = true;
+      var taskEpoch = this._epoch;
+      var settled = false;
+      this._activeCancel = function () {
+        if (!settled) {
+          settled = true;
+          item.resolve(item.onCancel);
+        }
+      };
+      Promise.resolve().then(function () {
+        return item.taskFn();
+      }).then(function (val) {
+        if (taskEpoch !== _this2._epoch) return;
+        if (!settled) {
+          settled = true;
+          item.resolve(val);
+        }
+        _this2._active = false;
+        _this2._activeCancel = null;
+        _this2._drain();
+      }, function (err) {
+        if (taskEpoch !== _this2._epoch) return;
+        if (!settled) {
+          settled = true;
+          item.reject(err);
+        }
+        _this2._active = false;
+        _this2._activeCancel = null;
+        _this2._drain();
+      });
+    }
+
+    /**
+     * Cancel active and queued tasks safely, resolving waiters with onCancel.
+     */
+  }, {
+    key: "clear",
+    value: function clear() {
+      this._epoch += 1;
+      if (this._activeCancel) {
+        this._activeCancel();
+      }
+      this._active = false;
+      this._activeCancel = null;
+      var cancelled = this._highQueue.splice(0).concat(this._lowQueue.splice(0));
+      for (var i = 0; i < cancelled.length; i++) {
+        cancelled[i].resolve(cancelled[i].onCancel);
+      }
+    }
+  }]);
+}();
 
 var uint8ArrayToBase64 = function uint8ArrayToBase64(array) {
   return window.btoa(String.fromCharCode.apply(String, _toConsumableArray$1(array)));
@@ -5559,23 +6519,66 @@ var MicrobitMore = /*#__PURE__*/function () {
 
     /**
      * Interval ID for data reading timeout.
-     * @type {number}
+     * @type {?number}
      * @private
      */
     this._timeoutID = null;
 
     /**
-     * A flag that is true while we are busy sending data to the BLE socket.
+     * Serialized GATT/transport operation queue.
+     * @type {GattQueue}
+     * @private
+     */
+    this._gattQueue = new GattQueue();
+
+    /**
+     * Monotonically increasing connection generation ID used to invalidate
+     * stale callbacks and queued tasks across disconnects/reconnects.
+     * @type {number}
+     * @private
+     */
+    this._connectionEpoch = 0;
+
+    /**
+     * Explicit busy flag used while disconnected or initializing a connection.
      * @type {boolean}
      * @private
      */
-    this.bleBusy = true;
+    this._manualBusy = true;
 
     /**
-     * ID for a timeout which is used to clear the busy flag if it has been
-     * true for a long time.
+     * Count of consecutive transient transport errors.
+     * @type {number}
+     * @private
      */
-    this.bleBusyTimeoutID = null;
+    this._consecutiveErrors = 0;
+
+    /**
+     * Maximum consecutive transient errors tolerated before disconnecting.
+     * @type {number}
+     */
+    this.maxConsecutiveErrors = 3;
+
+    /**
+     * Earliest wall-clock timestamp (ms) at which the next command packet may be written.
+     * @type {number}
+     * @private
+     */
+    this._nextCommandEarliestTime = 0;
+
+    /**
+     * Active pacing timers tracked for cancellation on disconnect.
+     * @type {Map<number, function>}
+     * @private
+     */
+    this._pacingTimers = new Map();
+
+    /**
+     * Maximum retries for a command set upon transient write failure.
+     * @type {number}
+     */
+    this.maxCommandRetries = 1;
+    this.bleAccessWaiting = false;
     this.onDisconnect = this.onDisconnect.bind(this);
     this._onConnect = this._onConnect.bind(this);
     this.onNotify = this.onNotify.bind(this);
@@ -5611,9 +6614,104 @@ var MicrobitMore = /*#__PURE__*/function () {
   }
 
   /**
-   * Initialize configuration of the micro:bit.
+   * Whether the transport is currently busy (disconnected, initializing, or queued).
+   * @return {boolean}
    */
   return _createClass$1(MicrobitMore, [{
+    key: "bleBusy",
+    get: function get() {
+      return this._manualBusy || this._gattQueue.isBusy();
+    }
+
+    /**
+     * Set the explicit busy flag (while disconnected or initializing).
+     * @param {boolean} value - busy flag value.
+     */,
+    set: function set(value) {
+      this._manualBusy = Boolean(value);
+    }
+
+    /**
+     * Determine whether an error indicates a fatal link disconnection rather
+     * than a transient ATT/transport error.
+     * @param {*} err - error thrown by transport.
+     * @return {boolean}
+     */
+  }, {
+    key: "isFatalDisconnectError",
+    value: function isFatalDisconnectError(err) {
+      if (!this.isConnected()) return true;
+      if (err && err.name === 'NetworkError') return true;
+      var msg = String(err && err.message || err || '').toLowerCase();
+      return msg.includes('disconnected') || msg.includes('not connected') || msg.includes('connection lost') || msg.includes('port is not opened') || msg.includes('stopped receiving data');
+    }
+
+    /**
+     * Handle a transport error with epoch validation and transient-error tolerance.
+     * @param {*} err - error from transport read/write.
+     * @param {number} epoch - connection epoch when operation started.
+     * @private
+     */
+  }, {
+    key: "_handleTransportError",
+    value: function _handleTransportError(err, epoch) {
+      if (epoch !== this._connectionEpoch || !this._ble) return;
+      if (this.isFatalDisconnectError(err)) {
+        this._ble.handleDisconnectError(err);
+        return;
+      }
+      this._consecutiveErrors += 1;
+      if (this._consecutiveErrors >= this.maxConsecutiveErrors) {
+        this._ble.handleDisconnectError(err);
+      }
+    }
+
+    /**
+     * Wait for ms unless cancelled by disconnect/epoch advance.
+     * @param {number} ms - delay in milliseconds.
+     * @param {number} epoch - active connection epoch.
+     * @return {Promise<void>}
+     * @private
+     */
+  }, {
+    key: "_delay",
+    value: function _delay(ms, epoch) {
+      var _this2 = this;
+      if (ms <= 0 || epoch !== this._connectionEpoch) {
+        return Promise.resolve();
+      }
+      return new Promise(function (resolve) {
+        var finish = function finish() {
+          _this2._pacingTimers.delete(timerId);
+          resolve();
+        };
+        var timerId = window.setTimeout(finish, ms);
+        _this2._pacingTimers.set(timerId, finish);
+      });
+    }
+
+    /**
+     * Cancel and resolve all pending pacing timers on disconnect.
+     * @private
+     */
+  }, {
+    key: "_clearPacingTimers",
+    value: function _clearPacingTimers() {
+      var entries = Array.from(this._pacingTimers.entries());
+      this._pacingTimers.clear();
+      for (var i = 0; i < entries.length; i++) {
+        var _entries$i = _slicedToArray$1(entries[i], 2),
+          timerId = _entries$i[0],
+          finish = _entries$i[1];
+        window.clearTimeout(timerId);
+        finish();
+      }
+    }
+
+    /**
+     * Initialize configuration of the micro:bit.
+     */
+  }, {
     key: "initConfig",
     value: function initConfig() {
       this.config = {};
@@ -5627,22 +6725,21 @@ var MicrobitMore = /*#__PURE__*/function () {
   }, {
     key: "startUpdater",
     value: function startUpdater() {
-      var _this2 = this;
-      if (this.updater) {
-        clearTimeout(this.updater);
-      }
-      if (this.bleAccessWaiting) {
-        this.updater = setTimeout(function () {
-          return _this2.startUpdater();
-        }, 0);
-        return;
-      }
+      var _this3 = this;
+      this.stopUpdater();
+      if (!this.isConnected()) return;
+      var epoch = this._connectionEpoch;
       this.updateState().then(function () {
-        return _this2.updateMotion();
-      }).finally(function () {
-        _this2.updater = setTimeout(function () {
-          return _this2.startUpdater();
-        }, _this2.microbitUpdateInterval);
+        if (epoch !== _this3._connectionEpoch || !_this3.isConnected()) {
+          return _this3;
+        }
+        return _this3.updateMotion();
+      }).then(function () {
+        if (epoch === _this3._connectionEpoch && _this3.isConnected()) {
+          _this3.updater = setTimeout(function () {
+            return _this3.startUpdater();
+          }, _this3.microbitUpdateInterval);
+        }
       });
     }
 
@@ -5652,7 +6749,10 @@ var MicrobitMore = /*#__PURE__*/function () {
   }, {
     key: "stopUpdater",
     value: function stopUpdater() {
-      clearTimeout(this.updater);
+      if (this.updater) {
+        clearTimeout(this.updater);
+        this.updater = null;
+      }
     }
 
     /**
@@ -5790,43 +6890,46 @@ var MicrobitMore = /*#__PURE__*/function () {
     /**
      * Update data of the analog input.
      * @param {number} pinIndex - index of the pin to get value.
-     * @param {object} util - utility object provided by the runtime.
-     * @return {?Promise} a Promise that resolves value of analog input or undefined if this process was yield.
+     * Reads the pin when BLE is idle and resolves the new value.
+     * Resolves the cached value when BLE is busy, without waiting.
+     * @return {Promise<number>} a Promise that resolves the analog value of the pin.
      */
   }, {
     key: "readAnalogIn",
-    value: function readAnalogIn(pinIndex, util) {
-      var _this3 = this;
+    value: function readAnalogIn(pinIndex) {
+      var _this4 = this;
       if (!this.isConnected()) {
         return Promise.resolve(0);
       }
       if (Date.now() - this.analogInLastUpdated[pinIndex] < this.analogInUpdateInterval) {
         return Promise.resolve(this.analogValue[pinIndex]);
       }
-      if (this.bleBusy) {
-        this.bleAccessWaiting = true;
-        if (util) util.yield(); // re-try this call after a while.
-        return; // Do not return Promise.resolve() to re-try.
-      }
-      this.bleBusy = true;
-      this.bleBusyTimeoutID = window.setTimeout(function () {
-        _this3.bleBusy = false;
-        _this3.bleAccessWaiting = false;
-      }, 1000);
-      return new Promise(function (resolve) {
-        return _this3._ble.read(MM_SERVICE.ID, MM_SERVICE.ANALOG_IN_CH[pinIndex], false).then(function (result) {
-          window.clearTimeout(_this3.bleBusyTimeoutID);
-          _this3.bleBusy = false;
-          _this3.bleAccessWaiting = false;
-          if (!result) {
-            return resolve(_this3.analogValue[pinIndex]);
-          }
+      // Analog reporters must not wait for BLE access. Returning the cached
+      // value keeps a continuously running reporter from starving output
+      // commands such as servo and motor control.
+      if (this.bleBusy) return Promise.resolve(this.analogValue[pinIndex]);
+      var epoch = this._connectionEpoch;
+      return this._gattQueue.enqueue(function () {
+        if (epoch !== _this4._connectionEpoch || !_this4.isConnected()) {
+          return Promise.resolve(_this4.analogValue[pinIndex]);
+        }
+        return _this4._ble.read(MM_SERVICE.ID, MM_SERVICE.ANALOG_IN_CH[pinIndex], false).then(function (result) {
+          if (epoch !== _this4._connectionEpoch) return;
+          _this4._consecutiveErrors = 0;
+          if (!result || typeof result.message !== 'string') return;
           var data = base64ToUint8Array(result.message);
-          var dataView = new DataView(data.buffer, 0);
-          _this3.analogValue[pinIndex] = dataView.getUint16(0, true);
-          _this3.analogInLastUpdated[pinIndex] = Date.now();
-          resolve(_this3.analogValue[pinIndex]);
+          if (data.byteLength < 2) return;
+          var dataView = new DataView(data.buffer, data.byteOffset, data.byteLength);
+          _this4.analogValue[pinIndex] = dataView.getUint16(0, true);
+          _this4.analogInLastUpdated[pinIndex] = Date.now();
+        }).catch(function (err) {
+          _this4._handleTransportError(err, epoch);
+        }).then(function () {
+          return _this4.analogValue[pinIndex];
         });
+      }, {
+        priority: GattPriority.HIGH,
+        onCancel: this.analogValue[pinIndex]
       });
     }
 
@@ -5837,33 +6940,39 @@ var MicrobitMore = /*#__PURE__*/function () {
   }, {
     key: "updateState",
     value: function updateState() {
-      var _this4 = this;
-      if (!this.isConnected()) return Promise.resolve(this);
-      if (this.bleBusy) {
+      var _this5 = this;
+      if (!this.isConnected() || this._manualBusy) {
         return Promise.resolve(this);
       }
-      this.bleBusy = true;
-      this.bleBusyTimeoutID = window.setTimeout(function () {
-        _this4.bleBusy = false;
-      }, 1000);
-      return new Promise(function (resolve) {
-        _this4._ble.read(MM_SERVICE.ID, MM_SERVICE.STATE_CH, false).then(function (result) {
-          window.clearTimeout(_this4.bleBusyTimeoutID);
-          _this4.bleBusy = false;
-          if (!result) return resolve(_this4);
-          var data = base64ToUint8Array(result.message);
-          var dataView = new DataView(data.buffer, 0);
-          var parsed = parseStateData(dataView, _this4.gpio);
-          if (parsed) {
-            _this4.digitalLevel = parsed.digitalLevel;
-            _this4.buttonState = parsed.buttonState;
-            _this4.lightLevel = parsed.lightLevel;
-            _this4.temperature = parsed.temperature;
-            _this4.soundLevel = parsed.soundLevel;
+      var epoch = this._connectionEpoch;
+      return this._gattQueue.enqueue(function () {
+        if (epoch !== _this5._connectionEpoch || !_this5.isConnected()) {
+          return Promise.resolve(_this5);
+        }
+        return _this5._ble.read(MM_SERVICE.ID, MM_SERVICE.STATE_CH, false).then(function (result) {
+          if (epoch !== _this5._connectionEpoch) return _this5;
+          _this5._consecutiveErrors = 0;
+          if (result && typeof result.message === 'string') {
+            var data = base64ToUint8Array(result.message);
+            var dataView = new DataView(data.buffer, data.byteOffset, data.byteLength);
+            var parsed = parseStateData(dataView, _this5.gpio);
+            if (parsed) {
+              _this5.digitalLevel = parsed.digitalLevel;
+              _this5.buttonState = parsed.buttonState;
+              _this5.lightLevel = parsed.lightLevel;
+              _this5.temperature = parsed.temperature;
+              _this5.soundLevel = parsed.soundLevel;
+            }
           }
-          _this4.resetConnectionTimeout();
-          resolve(_this4);
+          _this5.resetConnectionTimeout();
+          return _this5;
+        }).catch(function (err) {
+          _this5._handleTransportError(err, epoch);
+          return _this5;
         });
+      }, {
+        priority: GattPriority.LOW,
+        onCancel: this
       });
     }
 
@@ -5889,7 +6998,7 @@ var MicrobitMore = /*#__PURE__*/function () {
   }, {
     key: "configMic",
     value: function configMic(use, util) {
-      var _this5 = this;
+      var _this6 = this;
       use = use === true;
       if (!this.isConnected()) {
         return Promise.resolve(false);
@@ -5903,8 +7012,8 @@ var MicrobitMore = /*#__PURE__*/function () {
       }], util);
       if (sendPromise) {
         return sendPromise.then(function () {
-          _this5.config.mic = use;
-          return _this5.config.mic;
+          _this6.config.mic = use;
+          return _this6.config.mic;
         });
       }
       return;
@@ -5969,33 +7078,39 @@ var MicrobitMore = /*#__PURE__*/function () {
   }, {
     key: "updateMotion",
     value: function updateMotion() {
-      var _this6 = this;
-      if (!this.isConnected()) return Promise.resolve(this);
-      if (this.bleBusy) {
+      var _this7 = this;
+      if (!this.isConnected() || this._manualBusy) {
         return Promise.resolve(this);
       }
-      this.bleBusy = true;
-      this.bleBusyTimeoutID = window.setTimeout(function () {
-        _this6.bleBusy = false;
-      }, 1000);
-      return new Promise(function (resolve) {
-        _this6._ble.read(MM_SERVICE.ID, MM_SERVICE.MOTION_CH, false).then(function (result) {
-          window.clearTimeout(_this6.bleBusyTimeoutID);
-          _this6.bleBusy = false;
-          if (!result) return resolve(_this6);
-          var data = base64ToUint8Array(result.message);
-          var dataView = new DataView(data.buffer, 0);
-          var parsed = parseMotionData(dataView);
-          if (parsed) {
-            _this6.pitch = parsed.pitch;
-            _this6.roll = parsed.roll;
-            _this6.acceleration = parsed.acceleration;
-            _this6.compassHeading = parsed.compassHeading;
-            _this6.magneticForce = parsed.magneticForce;
+      var epoch = this._connectionEpoch;
+      return this._gattQueue.enqueue(function () {
+        if (epoch !== _this7._connectionEpoch || !_this7.isConnected()) {
+          return Promise.resolve(_this7);
+        }
+        return _this7._ble.read(MM_SERVICE.ID, MM_SERVICE.MOTION_CH, false).then(function (result) {
+          if (epoch !== _this7._connectionEpoch) return _this7;
+          _this7._consecutiveErrors = 0;
+          if (result && typeof result.message === 'string') {
+            var data = base64ToUint8Array(result.message);
+            var dataView = new DataView(data.buffer, data.byteOffset, data.byteLength);
+            var parsed = parseMotionData(dataView);
+            if (parsed) {
+              _this7.pitch = parsed.pitch;
+              _this7.roll = parsed.roll;
+              _this7.acceleration = parsed.acceleration;
+              _this7.compassHeading = parsed.compassHeading;
+              _this7.magneticForce = parsed.magneticForce;
+            }
           }
-          _this6.resetConnectionTimeout();
-          resolve(_this6);
+          _this7.resetConnectionTimeout();
+          return _this7;
+        }).catch(function (err) {
+          _this7._handleTransportError(err, epoch);
+          return _this7;
         });
+      }, {
+        priority: GattPriority.LOW,
+        onCancel: this
       });
     }
 
@@ -6078,14 +7193,21 @@ var MicrobitMore = /*#__PURE__*/function () {
   }, {
     key: "scanBLE",
     value: function scanBLE() {
+      var _this8 = this;
       var connectorClass = BLE;
-      this._ble = new connectorClass(this.runtime, this._extensionId, {
+      var ble = new connectorClass(this.runtime, this._extensionId, {
         filters: [{
           namePrefix: 'BBC micro:bit'
         }, {
           services: [MM_SERVICE.ID]
         }]
       }, this._onConnect, this.onDisconnect);
+      this._ble = wrapTransportIfDebug(ble, {
+        route: 'ble',
+        getBleBusy: function getBleBusy() {
+          return _this8.bleBusy;
+        }
+      });
     }
 
     /**
@@ -6094,12 +7216,19 @@ var MicrobitMore = /*#__PURE__*/function () {
   }, {
     key: "scanSerial",
     value: function scanSerial() {
-      this._ble = new WebSerial(this.runtime, this._extensionId, {
+      var _this9 = this;
+      var serial = new WebSerial(this.runtime, this._extensionId, {
         filters: [{
           usbVendorId: 0x0d28,
           usbProductId: 0x0204
         }]
       }, this._onConnect, this.onDisconnect);
+      this._ble = wrapTransportIfDebug(serial, {
+        route: 'serial',
+        getBleBusy: function getBleBusy() {
+          return _this9.bleBusy;
+        }
+      });
     }
 
     /**
@@ -6124,7 +7253,7 @@ var MicrobitMore = /*#__PURE__*/function () {
       if (this._ble) {
         this._ble.disconnect();
       }
-      this.bleBusy = true;
+      this.onDisconnect();
       if ('serial' in navigator && this.isKeyPressing('Shift')) {
         this.scanSerial();
       } else {
@@ -6159,16 +7288,24 @@ var MicrobitMore = /*#__PURE__*/function () {
     }
 
     /**
-     * Reset all the state and timeout/interval ids.
+     * Reset all the state, queued operations, and timeout/interval ids.
      */
   }, {
     key: "onDisconnect",
     value: function onDisconnect() {
+      this._connectionEpoch += 1;
       this.stopUpdater();
       if (this._timeoutID) {
         window.clearTimeout(this._timeoutID);
         this._timeoutID = null;
       }
+      this._clearPacingTimers();
+      this._gattQueue.clear();
+      this._consecutiveErrors = 0;
+      this._nextCommandEarliestTime = 0;
+      this._manualBusy = true;
+      this.bleAccessWaiting = false;
+      this.initConfig();
     }
 
     /**
@@ -6186,7 +7323,22 @@ var MicrobitMore = /*#__PURE__*/function () {
     }
 
     /**
-     * Send a command to micro:bit.
+     * Write a single command packet to COMMAND_CH without pacing delay.
+     * @param {object} command - command to send.
+     * @param {number} command.id - ID of the command.
+     * @param {Uint8Array} command.message - contents of the command.
+     * @return {Promise} a Promise that resolves when transport write completes.
+     * @private
+     */
+  }, {
+    key: "_writeCommandPacket",
+    value: function _writeCommandPacket(command) {
+      var data = uint8ArrayToBase64(new Uint8Array([command.id].concat(_toConsumableArray$1(command.message))));
+      return this._ble.write(MM_SERVICE.ID, MM_SERVICE.COMMAND_CH, data, 'base64', false);
+    }
+
+    /**
+     * Send a command to micro:bit and enforce minimum command interval.
      * @param {object} command command to send.
      * @param {number} command.id ID of the command.
      * @param {Uint8Array} command.message Contents of the command.
@@ -6194,97 +7346,270 @@ var MicrobitMore = /*#__PURE__*/function () {
      */
   }, {
     key: "sendCommand",
-    value: function sendCommand(command) {
-      var _this7 = this;
-      var data = uint8ArrayToBase64(new Uint8Array([command.id].concat(_toConsumableArray$1(command.message))));
-      return new Promise(function (resolve) {
-        _this7._ble.write(MM_SERVICE.ID, MM_SERVICE.COMMAND_CH, data, 'base64', false);
-        setTimeout(function () {
-          return resolve();
-        }, _this7.sendCommandInterval);
-      });
-    }
-
+    value: (function () {
+      var _sendCommand = _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime.mark(function _callee(command) {
+        var epoch, start, remaining;
+        return _regeneratorRuntime.wrap(function (_context) {
+          while (1) switch (_context.prev = _context.next) {
+            case 0:
+              epoch = this._connectionEpoch;
+              start = Date.now();
+              _context.next = 1;
+              return this._writeCommandPacket(command);
+            case 1:
+              remaining = this.sendCommandInterval - (Date.now() - start);
+              if (!(remaining > 0)) {
+                _context.next = 2;
+                break;
+              }
+              _context.next = 2;
+              return this._delay(remaining, epoch);
+            case 2:
+            case "end":
+              return _context.stop();
+          }
+        }, _callee, this);
+      }));
+      function sendCommand(_x) {
+        return _sendCommand.apply(this, arguments);
+      }
+      return sendCommand;
+    }()
     /**
-     * Send multiple commands sequentially.
+     * Send multiple commands sequentially as an atomic high-priority transaction.
      * @param {Array.<{id: number, message: Uint8Array}>} commands array of command.
-     * @param {BlockUtility} util - utility object provided by the runtime.
-     * @return {?Promise} a Promise that resolves when the all commands was sent.
+     * @param {BlockUtility} [util] - utility object provided by the runtime (kept for signature compatibility).
+     * @return {Promise} a Promise that resolves when all commands were sent and paced.
      */
+    // eslint-disable-next-line no-unused-vars
+    )
   }, {
     key: "sendCommandSet",
     value: function sendCommandSet(commands, util) {
-      var _this8 = this;
-      if (!this.isConnected()) return Promise.resolve();
-      if (this.bleBusy) {
-        this.bleAccessWaiting = true;
-        if (util) {
-          util.yield(); // re-try this call after a while.
-        } else {
-          setTimeout(function () {
-            return _this8.sendCommandSet(commands, util);
-          }, 1);
-        }
-        return; // Do not return Promise.resolve() to re-try.
+      var _this0 = this;
+      if (!this.isConnected() || !commands || commands.length === 0) {
+        return Promise.resolve();
       }
-      this.bleBusy = true;
-      // Clear busy and BLE access waiting flag when the scratch-link does not respond.
-      this.bleBusyTimeoutID = window.setTimeout(function () {
-        _this8.bleBusy = false;
-        _this8.bleAccessWaiting = false;
-      }, 1000);
-      return new Promise(function (resolve) {
-        commands.reduce(function (acc, cur) {
-          return acc.then(function () {
-            return _this8.sendCommand(cur);
-          });
-        }, Promise.resolve()).then(function () {
-          window.clearTimeout(_this8.bleBusyTimeoutID);
-        }).catch(function (err) {
-          _this8._ble.handleDisconnectError(err);
-        }).finally(function () {
-          _this8.bleBusy = false;
-          _this8.bleAccessWaiting = false;
-          resolve();
-        });
+      var epoch = this._connectionEpoch;
+      var queuedPromise = this._gattQueue.enqueue(/*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regeneratorRuntime.mark(function _callee2() {
+        var preGap, attempt, i, packetStart, interGap, _t;
+        return _regeneratorRuntime.wrap(function (_context2) {
+          while (1) switch (_context2.prev = _context2.next) {
+            case 0:
+              if (!(epoch !== _this0._connectionEpoch || !_this0.isConnected())) {
+                _context2.next = 1;
+                break;
+              }
+              return _context2.abrupt("return");
+            case 1:
+              preGap = _this0._nextCommandEarliestTime - Date.now();
+              if (!(preGap > 0)) {
+                _context2.next = 2;
+                break;
+              }
+              _context2.next = 2;
+              return _this0._delay(preGap, epoch);
+            case 2:
+              attempt = 0;
+            case 3:
+              if (!(attempt <= _this0.maxCommandRetries)) {
+                _context2.next = 14;
+                break;
+              }
+              if (!(epoch !== _this0._connectionEpoch || !_this0.isConnected())) {
+                _context2.next = 4;
+                break;
+              }
+              return _context2.abrupt("return");
+            case 4:
+              _context2.prev = 4;
+              i = 0;
+            case 5:
+              if (!(i < commands.length)) {
+                _context2.next = 9;
+                break;
+              }
+              if (!(epoch !== _this0._connectionEpoch || !_this0.isConnected())) {
+                _context2.next = 6;
+                break;
+              }
+              return _context2.abrupt("return");
+            case 6:
+              packetStart = Date.now();
+              _context2.next = 7;
+              return _this0._writeCommandPacket(commands[i]);
+            case 7:
+              _this0._consecutiveErrors = 0;
+              _this0._nextCommandEarliestTime = packetStart + _this0.sendCommandInterval;
+              if (!(i < commands.length - 1)) {
+                _context2.next = 8;
+                break;
+              }
+              interGap = _this0._nextCommandEarliestTime - Date.now();
+              if (!(interGap > 0)) {
+                _context2.next = 8;
+                break;
+              }
+              _context2.next = 8;
+              return _this0._delay(interGap, epoch);
+            case 8:
+              i++;
+              _context2.next = 5;
+              break;
+            case 9:
+              return _context2.abrupt("continue", 14);
+            case 10:
+              _context2.prev = 10;
+              _t = _context2["catch"](4);
+              if (!(epoch !== _this0._connectionEpoch)) {
+                _context2.next = 11;
+                break;
+              }
+              return _context2.abrupt("return");
+            case 11:
+              if (!(_this0.isFatalDisconnectError(_t) || attempt >= _this0.maxCommandRetries)) {
+                _context2.next = 12;
+                break;
+              }
+              _this0._handleTransportError(_t, epoch);
+              return _context2.abrupt("return");
+            case 12:
+              attempt += 1;
+            case 13:
+              _context2.next = 3;
+              break;
+            case 14:
+            case "end":
+              return _context2.stop();
+          }
+        }, _callee2, null, [[4, 10]]);
+      })), {
+        priority: GattPriority.HIGH,
+        onCancel: undefined
+      });
+      return queuedPromise.then(function () {
+        if (epoch !== _this0._connectionEpoch) return;
+        var postGap = _this0._nextCommandEarliestTime - Date.now();
+        if (postGap > 0) {
+          return _this0._delay(postGap, epoch);
+        }
       });
     }
 
     /**
      * Starts reading data from peripheral after BLE has connected to it.
+     * @return {Promise}
      */
   }, {
     key: "_onConnect",
     value: function _onConnect() {
-      var _this9 = this;
-      this._ble.read(MM_SERVICE.ID, MM_SERVICE.COMMAND_CH, false).then(function (result) {
-        if (!result) {
-          throw new Error('Config is not readable');
-        }
-        var data = base64ToUint8Array(result.message);
-        var dataView = new DataView(data.buffer, 0);
-        _this9.hardware = dataView.getUint8(0);
-        _this9.protocol = dataView.getUint8(1);
-        _this9.route = dataView.getUint8(2);
-        _this9._ble.startNotifications(MM_SERVICE.ID, MM_SERVICE.ACTION_EVENT_CH, _this9.onNotify);
-        _this9._ble.startNotifications(MM_SERVICE.ID, MM_SERVICE.PIN_EVENT_CH, _this9.onNotify);
-        if (_this9.hardware === MbitMoreHardwareVersion.MICROBIT_V1) {
-          _this9.microbitUpdateInterval = 100; // milliseconds
-        } else {
-          _this9._ble.startNotifications(MM_SERVICE.ID, MM_SERVICE.MESSAGE_CH, _this9.onNotify);
-          _this9.microbitUpdateInterval = 50; // milliseconds
-        }
-        if (_this9.route === CommunicationRoute.SERIAL) {
-          _this9.sendCommandInterval = 100; // milliseconds
-        } else {
-          _this9.sendCommandInterval = 30; // milliseconds
-        }
-        _this9.initConfig();
-        _this9.bleBusy = false;
-        _this9.startUpdater();
-        _this9.resetConnectionTimeout();
+      var _this1 = this;
+      var epoch = this._connectionEpoch;
+      this._manualBusy = true;
+      this._consecutiveErrors = 0;
+      this.resetConnectionTimeout();
+      return this._gattQueue.enqueue(/*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regeneratorRuntime.mark(function _callee3() {
+        var result, data, dataView;
+        return _regeneratorRuntime.wrap(function (_context3) {
+          while (1) switch (_context3.prev = _context3.next) {
+            case 0:
+              if (!(epoch !== _this1._connectionEpoch)) {
+                _context3.next = 1;
+                break;
+              }
+              return _context3.abrupt("return");
+            case 1:
+              _context3.next = 2;
+              return _this1._ble.read(MM_SERVICE.ID, MM_SERVICE.COMMAND_CH, false);
+            case 2:
+              result = _context3.sent;
+              if (!(epoch !== _this1._connectionEpoch)) {
+                _context3.next = 3;
+                break;
+              }
+              return _context3.abrupt("return");
+            case 3:
+              if (!(!result || typeof result.message !== 'string')) {
+                _context3.next = 4;
+                break;
+              }
+              throw new Error('Config is not readable');
+            case 4:
+              data = base64ToUint8Array(result.message);
+              if (!(data.byteLength < 3)) {
+                _context3.next = 5;
+                break;
+              }
+              throw new Error('Config data is too short');
+            case 5:
+              dataView = new DataView(data.buffer, data.byteOffset, data.byteLength);
+              _this1.hardware = dataView.getUint8(0);
+              _this1.protocol = dataView.getUint8(1);
+              _this1.route = dataView.getUint8(2);
+              _context3.next = 6;
+              return _this1._ble.startNotifications(MM_SERVICE.ID, MM_SERVICE.ACTION_EVENT_CH, _this1.onNotify);
+            case 6:
+              if (!(epoch !== _this1._connectionEpoch)) {
+                _context3.next = 7;
+                break;
+              }
+              return _context3.abrupt("return");
+            case 7:
+              _context3.next = 8;
+              return _this1._ble.startNotifications(MM_SERVICE.ID, MM_SERVICE.PIN_EVENT_CH, _this1.onNotify);
+            case 8:
+              if (!(epoch !== _this1._connectionEpoch)) {
+                _context3.next = 9;
+                break;
+              }
+              return _context3.abrupt("return");
+            case 9:
+              if (!(_this1.hardware === MbitMoreHardwareVersion.MICROBIT_V1)) {
+                _context3.next = 10;
+                break;
+              }
+              _this1.microbitUpdateInterval = 100; // milliseconds
+              _context3.next = 13;
+              break;
+            case 10:
+              _context3.next = 11;
+              return _this1._ble.startNotifications(MM_SERVICE.ID, MM_SERVICE.MESSAGE_CH, _this1.onNotify);
+            case 11:
+              if (!(epoch !== _this1._connectionEpoch)) {
+                _context3.next = 12;
+                break;
+              }
+              return _context3.abrupt("return");
+            case 12:
+              _this1.microbitUpdateInterval = 50; // milliseconds
+            case 13:
+              if (_this1.route === CommunicationRoute.SERIAL) {
+                _this1.sendCommandInterval = 100; // milliseconds
+              } else {
+                _this1.sendCommandInterval = 30; // milliseconds
+              }
+              _this1.initConfig();
+              _this1._manualBusy = false;
+              _this1.resetConnectionTimeout();
+              _this1.startUpdater();
+            case 14:
+            case "end":
+              return _context3.stop();
+          }
+        }, _callee3);
+      })), {
+        priority: GattPriority.HIGH,
+        onCancel: undefined
       }).catch(function (err) {
-        return _this9._ble.handleDisconnectError(err);
+        if (epoch === _this1._connectionEpoch) {
+          if (_this1._timeoutID) {
+            window.clearTimeout(_this1._timeoutID);
+            _this1._timeoutID = null;
+          }
+          if (_this1._ble) {
+            _this1._ble.handleDisconnectError(err);
+          }
+        }
       });
     }
 
@@ -6296,18 +7621,32 @@ var MicrobitMore = /*#__PURE__*/function () {
   }, {
     key: "onNotify",
     value: function onNotify(msg) {
-      var data = base64ToUint8Array(msg);
-      var dataView = new DataView(data.buffer, 0);
+      if (typeof msg !== 'string' || msg.length === 0) return;
+      var data;
+      try {
+        data = base64ToUint8Array(msg);
+      } catch (err) {
+        return;
+      }
+      if (data.byteLength < 20) return;
+      var dataView = new DataView(data.buffer, data.byteOffset, data.byteLength);
       var dataFormat = dataView.getUint8(19);
+      var handled = false;
       if (dataFormat === MbitMoreDataFormat.ACTION_EVENT) {
         var actionEventType = dataView.getUint8(0);
         if (actionEventType === MbitMoreActionEvent.BUTTON) {
           var buttonName = MbitMoreButtonID[dataView.getUint16(1, true)];
           var eventName = MbitMoreButtonEventID[dataView.getUint8(3)];
-          this.buttonEvents[buttonName][eventName] = dataView.getUint32(4, true); // Timestamp
+          if (buttonName && eventName && this.buttonEvents[buttonName]) {
+            this.buttonEvents[buttonName][eventName] = dataView.getUint32(4, true); // Timestamp
+            handled = true;
+          }
         } else if (actionEventType === MbitMoreActionEvent.GESTURE) {
           var gestureName = MbitMoreGestureID[dataView.getUint8(1)];
-          this.gestureEvents[gestureName] = dataView.getUint32(2, true); // Timestamp
+          if (gestureName) {
+            this.gestureEvents[gestureName] = dataView.getUint32(2, true); // Timestamp
+            handled = true;
+          }
         }
       } else if (dataFormat === MbitMoreDataFormat.PIN_EVENT) {
         var pinIndex = dataView.getUint8(0);
@@ -6320,6 +7659,7 @@ var MicrobitMore = /*#__PURE__*/function () {
           // timesamp of the edge or duration of the pulse
           timestamp: Date.now() // received time
         };
+        handled = true;
       } else if (dataFormat === MbitMoreDataFormat.DATA_NUMBER) {
         var label = new TextDecoder().decode(data.slice(0, 8).filter(function (char) {
           return char !== 0;
@@ -6328,18 +7668,22 @@ var MicrobitMore = /*#__PURE__*/function () {
           content: dataView.getFloat32(8, true),
           timestamp: Date.now()
         };
+        handled = true;
       } else if (dataFormat === MbitMoreDataFormat.DATA_TEXT) {
         var _label = new TextDecoder().decode(data.slice(0, 8).filter(function (char) {
           return char !== 0;
         }));
         this.receivedData[_label] = {
-          content: new TextDecoder().decode(data.slice(8, 20).filter(function (char) {
+          content: new TextDecoder().decode(data.slice(8, 19).filter(function (char) {
             return char !== 0;
           })),
           timestamp: Date.now()
         };
+        handled = true;
       }
-      this.resetConnectionTimeout();
+      if (handled) {
+        this.resetConnectionTimeout();
+      }
     }
 
     /**
@@ -6348,10 +7692,14 @@ var MicrobitMore = /*#__PURE__*/function () {
   }, {
     key: "resetConnectionTimeout",
     value: function resetConnectionTimeout() {
-      var _this0 = this;
+      var _this10 = this;
       if (this._timeoutID) window.clearTimeout(this._timeoutID);
+      var epoch = this._connectionEpoch;
       this._timeoutID = window.setTimeout(function () {
-        return _this0._ble.handleDisconnectError(BLEDataStoppedError);
+        if (epoch !== _this10._connectionEpoch) return;
+        if (_this10._ble) {
+          _this10._ble.handleDisconnectError(BLEDataStoppedError);
+        }
       }, BLETimeout);
     }
 
@@ -6415,7 +7763,7 @@ var MicrobitMore = /*#__PURE__*/function () {
   }, {
     key: "configTouchPin",
     value: function configTouchPin(pinIndex, util) {
-      var _this1 = this;
+      var _this11 = this;
       if (!this.isConnected()) {
         return Promise.resolve();
       }
@@ -6428,7 +7776,7 @@ var MicrobitMore = /*#__PURE__*/function () {
       }], util);
       if (sendPromise) {
         return sendPromise.then(function () {
-          _this1.config.pinMode[pinIndex] = MbitMorePinMode.TOUCH;
+          _this11.config.pinMode[pinIndex] = MbitMorePinMode.TOUCH;
         });
       }
       return;

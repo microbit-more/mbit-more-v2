@@ -11,7 +11,7 @@ import microbitMoreConnectionIconURL from './connection-icon.svg';
 import microbitMoreConnectionSmallIconURL from './connection-small-icon.svg';
 import translations from './translations.json';
 
-const version = 'v2-0.3.2';
+const version = 'v2-0.4.0';
 
 const entry = {
     name: (

@@ -2,6 +2,11 @@
   "extensionId": "microbitMore",
   "versions": [
     {
+      "version": "0.4.0",
+      "buildDate": "2026-12-07T15:11:35.208Z",
+      "module": "0.4.0/microbitMore.mjs"
+    },
+    {
       "version": "0.3.2",
       "buildDate": "2026-10-02T00:54:16.741Z",
       "module": "0.3.2/microbitMore.mjs"
@@ -17,5 +22,5 @@
       "module": "0.3.0/microbitMore.mjs"
     }
   ],
-  "latest": "0.3.2"
+  "latest": "0.4.0"
 }
