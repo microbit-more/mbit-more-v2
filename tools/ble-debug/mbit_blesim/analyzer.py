@@ -6,6 +6,7 @@ import argparse
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import re
 from typing import Any
 
 BT_DIAGNOSTIC_KEYWORDS = (
@@ -30,14 +31,73 @@ BT_LINK_FAILURE_KEYWORDS = (
     "supervision",
     "timeout",
     "disconnect",
-    "0x08",
-    "0x13",
-    "0x16",
     "link loss",
     "connection lost",
     "error",
     "fail",
 )
+
+_BT_HCI_REASON_RE = re.compile(r"\b0x(?:08|13|16)\b")
+
+_BT_BENIGN_SUBSTRINGS = (
+    "error (null)",
+    "error: (null)",
+    "with error (null)",
+    "with error 0",
+    "locally-initiated",
+    "ledisconnectionreason: unused",
+    "disconnecting gatt for unused",
+    "reason 722",
+    "reason:722",
+    "status 722",
+    "cbmsgidcancelperipheralconnection",
+    "app disconnecting",
+    "app disconnected",
+    "disconnectiontimer",
+    "disconnection history",
+    "powerlogger device",
+    "disconnecting device ",
+    "disconnecting connected device",
+    "handledisconnectioncompletecallback",
+    "found link-ready device calling disconnection notification",
+    "macledevicedisconnected",
+    "ledevicedisconnected",
+)
+
+_BT_BENIGN_PATTERNS = (
+    re.compile(r"gattgateway .* is disconnected"),
+    re.compile(r"gattserver device .* disconnected"),
+    re.compile(r"gatt device .* disconnected"),
+    re.compile(r"device disconnected - .* result: 0"),
+    re.compile(r"le topology - .* state: disconnected"),
+)
+
+
+def _is_bt_link_anomaly(haystack: str) -> bool:
+    """Return True if a bluetoothd log line indicates a genuine BLE link/stack anomaly."""
+    if (
+        "supervision" in haystack
+        or "link loss" in haystack
+        or "connection lost" in haystack
+        or _BT_HCI_REASON_RE.search(haystack)
+    ):
+        return True
+    if any(sub in haystack for sub in _BT_BENIGN_SUBSTRINGS):
+        return False
+    if any(pat.search(haystack) for pat in _BT_BENIGN_PATTERNS):
+        return False
+    return any(kw in haystack for kw in BT_LINK_FAILURE_KEYWORDS)
+
+
+def _latest_session_entries(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Slice entries from the latest `connect` op so stale prior disconnects do not skew T0."""
+    last_connect_idx: int | None = None
+    for idx, entry in enumerate(entries):
+        if entry.get("op") == "connect":
+            last_connect_idx = idx
+    if last_connect_idx is not None:
+        return entries[last_connect_idx:]
+    return entries
 
 
 def _format_iso(wall_ts_ms: int | float | None) -> str:
@@ -219,7 +279,7 @@ def _extract_bt_highlights(
         haystack = f"{cat_lower} {msg_lower}"
         if any(kw in haystack for kw in BT_DIAGNOSTIC_KEYWORDS):
             highlights.append(rec)
-        if any(kw in haystack for kw in BT_LINK_FAILURE_KEYWORDS):
+        if _is_bt_link_anomaly(haystack):
             anomalies.append(rec)
 
     return in_window, highlights, anomalies
@@ -333,7 +393,8 @@ def analyze_session(
     usb_records = _load_jsonl(resolved_usb)
     bumble_records = _load_jsonl(resolved_bumble)
 
-    anchor_ts, anchor_source = _determine_anchor_ts(snapshot, entries)
+    session_entries = _latest_session_entries(entries)
+    anchor_ts, anchor_source = _determine_anchor_ts(snapshot, session_entries)
     window_ms = int(max(1.0, window_s) * 1000.0)
 
     if anchor_ts is None:
@@ -345,12 +406,12 @@ def analyze_session(
 
     disconnect_errors = [
         _entry_wall_ts_ms(e)
-        for e in entries
+        for e in session_entries
         if e.get("op") == "disconnectError" and _entry_wall_ts_ms(e) is not None
     ]
     gatt_disconnects = [
         _entry_wall_ts_ms(e)
-        for e in entries
+        for e in session_entries
         if e.get("op") == "gattDisconnected" and _entry_wall_ts_ms(e) is not None
     ]
     disconnect_error_ts = min(disconnect_errors) if disconnect_errors else None
@@ -381,9 +442,9 @@ def analyze_session(
         and start_ms <= _bumble_ts_ms(rec) <= end_ms  # type: ignore[operator]
     ]
 
-    pre_rtt = _compute_pre_rtt_trend(entries, anchor_ts)
+    pre_rtt = _compute_pre_rtt_trend(session_entries, anchor_ts)
     probable_cause, findings = _classify_cause(
-        entries=entries,
+        entries=session_entries,
         anchor_ts=anchor_ts,
         usb_records_available=resolved_usb is not None and resolved_usb.exists(),
         usb_transitions=usb_transitions,
@@ -395,7 +456,7 @@ def analyze_session(
 
     timeline: list[dict[str, Any]] = []
     if anchor_ts is not None:
-        for e in entries:
+        for e in session_entries:
             ts = _entry_wall_ts_ms(e)
             if ts is None or ts < start_ms or ts > end_ms:
                 continue

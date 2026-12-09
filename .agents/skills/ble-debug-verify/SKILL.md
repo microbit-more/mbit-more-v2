@@ -77,7 +77,7 @@ Prefer `chrome-devtools` MCP against external Chrome (`--autoConnect`) rather th
 | `s3_short_notify` | Truncate Notify payload (<20B) to test `onNotify` bounds safety | `curl -s -X POST http://127.0.0.1:8765/scenario -d '{"name": "s3_short_notify"}'` followed by `curl -s -X POST http://127.0.0.1:8765/button -d '{"name": "A", "event": "CLICK"}'` |
 | `s4_data_text_format_byte` | Send 11-byte `DATA_TEXT` + `[19]=0x14` | `curl -s -X POST http://127.0.0.1:8765/scenario -d '{"name": "s4_data_text_format_byte"}'` then `/data` |
 | `s5_pixels_partial_drop` | Drop `PIXELS_1` while accepting `PIXELS_0` | `curl -s -X POST http://127.0.0.1:8765/scenario -d '{"name": "s5_pixels_partial_drop"}'` |
-| `s6_timeout_blackhole` | Stop Read/Notify responses (`>4500ms`) | `curl -s -X POST http://127.0.0.1:8765/scenario -d '{"name": "s6_timeout_blackhole"}'` |
+| `s6_timeout_blackhole` | Stop Read/Notify responses (`>15000ms`) | `curl -s -X POST http://127.0.0.1:8765/scenario -d '{"name": "s6_timeout_blackhole"}'` |
 | `s6b_connect_drop` | Force disconnect shortly after connect | `curl -s -X POST http://127.0.0.1:8765/scenario -d '{"name": "s6b_connect_drop"}'` |
 
 List all scenarios or trigger inputs dynamically:

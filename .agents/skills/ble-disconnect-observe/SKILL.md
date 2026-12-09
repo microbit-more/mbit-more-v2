@@ -108,7 +108,7 @@ async () => await window.__MBIT_MORE_DEBUG__.sendSnapshot(undefined, 'smoke')
      1. **Missing `CBMsgIdCharacteristicReadValue`**: Normally every browser `read` (`STATE`/`MOTION`) reaches `bluetoothd` within ~1ms. If the final hung browser `read` never appears as `CBMsgIdCharacteristicReadValue`, the stall is inside the browser process before XPC—not on the radio link.
      2. **Silence across all XPC sessions of the browser PID**: Check whether sibling XPC traffic from the same PID (e.g. Chromium's ~1s `CBMsgIdRetrievePairedPeersWithOptions` polling) also paused across the stall window, while `bluetoothd` itself kept running.
      3. **Link & peripheral liveness**: Check if `bluetoothd` still communicated with the micro:bit during the client silence (e.g. GAP name read `0x0003`) and later closed the link with `locally-initiated` (`reason 722`) after `CBMsgIdCancelPeripheralConnection` arrived.
-   - Note: ~1.0s gaps (`0.95s–1.5s`) during inactive/occluded windows are normal Chromium timer throttling and do not trip `BLETimeout` (`4500ms`).
+   - Note: ~1.0s gaps (`0.95s–1.5s`) during inactive/occluded windows are normal Chromium timer throttling and do not trip `BLETimeout` (`15000ms`).
 
 ## Browser Isolation (A/B Testing Heavy Chrome vs. Clean Browser)
 

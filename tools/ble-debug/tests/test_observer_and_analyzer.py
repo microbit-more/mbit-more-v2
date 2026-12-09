@@ -396,3 +396,133 @@ async def test_run_offline_verification_passes() -> None:
     assert result["ok"] is True
     assert len(result["checks"]) == 5
     assert all(check["passed"] for check in result["checks"])
+
+
+def test_analyzer_ignores_benign_bt_noise_and_locally_initiated_disconnect(tmp_path: Path) -> None:
+    t0 = 1796785593836
+    session_dir = tmp_path / "case_benign"
+    session_dir.mkdir()
+    snapshot = {
+        "wallTs": t0 + 1000,
+        "trigger": "gattDisconnected",
+        "triggers": ["gattDisconnected"],
+        "summary": {"totalEntries": 3, "errorCount": 2},
+        "entries": [
+            {"seq": 1, "wallTs": t0 - 4564, "op": "read", "ch": "MOTION", "rttMs": 61.6, "error": None},
+            {
+                "seq": 2,
+                "wallTs": t0,
+                "op": "disconnectError",
+                "ch": None,
+                "rttMs": None,
+                "error": "micro:bit extension stopped receiving data",
+            },
+            {
+                "seq": 3,
+                "wallTs": t0 + 4,
+                "op": "gattDisconnected",
+                "ch": None,
+                "rttMs": None,
+                "error": "gattserverdisconnected",
+            },
+        ],
+    }
+    (session_dir / "browser-snapshot-001.json").write_text(json.dumps(snapshot), encoding="utf-8")
+    _write_jsonl(
+        session_dir / "usb-events.jsonl",
+        [{"wall_ts_ms": t0 - 30000, "event": "initial", "port": "/dev/cu.usbmodem13402", "ports": ["/dev/cu.usbmodem13402"]}],
+    )
+    _write_jsonl(
+        session_dir / "macos-bluetooth.jsonl",
+        [
+            {
+                "wall_ts_ms": t0 - 2974,
+                "category": "WirelessProximity",
+                "process": "bluetoothd",
+                "message": "Adding data of type: 9, advData: {length = 8, bytes = 0x1375c0a80a6d1b58} advInterval: 290 EPA:0",
+            },
+            {
+                "wall_ts_ms": t0 - 2973,
+                "category": "WirelessProximity",
+                "process": "bluetoothd",
+                "message": "Started to advertise for type 9 with error (null)",
+            },
+            {
+                "wall_ts_ms": t0 + 7479,
+                "category": "Server.XPC",
+                "process": "bluetoothd",
+                "message": 'Received XPC message "CBMsgIdCancelPeripheralConnection" from session "com.google.Chrome-central-77165-151"',
+            },
+            {
+                "wall_ts_ms": t0 + 7481,
+                "category": "Server.TimeLine.Device",
+                "process": "bluetoothd",
+                "message": "Device disconnecting - {cbuuid: 5947C9D6, ledisconnectionreason: Unused}",
+            },
+            {
+                "wall_ts_ms": t0 + 7500,
+                "category": "Server.LE.Connection",
+                "process": "bluetoothd",
+                "message": "Found link-ready device calling disconnection notification",
+            },
+            {
+                "wall_ts_ms": t0 + 7500,
+                "category": "Server.LE.Connection",
+                "process": "bluetoothd",
+                "message": 'Disconnected from device "5947C9D6" successfully (locally-initiated)',
+            },
+            {
+                "wall_ts_ms": t0 + 7501,
+                "category": "Server.TimeLine.Device",
+                "process": "bluetoothd",
+                "message": "Device disconnected - {cbuuid: 5947C9D6, devicename: BBC micro:bit [zazaz], lmHandle: 0x59, result: 0}",
+            },
+            {
+                "wall_ts_ms": t0 + 7506,
+                "category": "Server.LE.Connection",
+                "process": "bluetoothd",
+                "message": "BLE Disconnected ThirdPartyApp 5947C9D6 reason 722",
+            },
+        ],
+    )
+
+    res = analyze_session(session_dir)
+    assert res["counts"]["bt_anomalies"] == 0
+    assert res["probable_cause"] == "client_or_corebluetooth_stall"
+
+
+def test_analyzer_scopes_anchor_to_latest_connection_session(tmp_path: Path) -> None:
+    t_old = 1796784267753
+    t_new = 1796785593836
+    session_dir = tmp_path / "case_multi_session"
+    session_dir.mkdir()
+    snapshot = {
+        "wallTs": t_new + 1000,
+        "trigger": "disconnectError",
+        "triggers": ["disconnectError"],
+        "summary": {"totalEntries": 5, "errorCount": 2},
+        "entries": [
+            {"seq": 1, "wallTs": t_old, "op": "gattDisconnected", "error": "gattserverdisconnected"},
+            {"seq": 2, "wallTs": t_old + 5000, "op": "connect", "error": None},
+            {"seq": 3, "wallTs": t_new - 100, "op": "read", "ch": "STATE", "rttMs": 40.0, "error": None},
+            {
+                "seq": 4,
+                "wallTs": t_new,
+                "op": "disconnectError",
+                "error": "micro:bit extension stopped receiving data",
+            },
+            {
+                "seq": 5,
+                "wallTs": t_new + 4,
+                "op": "gattDisconnected",
+                "error": "gattserverdisconnected",
+            },
+        ],
+    }
+    (session_dir / "browser-snapshot-001.json").write_text(json.dumps(snapshot), encoding="utf-8")
+
+    res = analyze_session(session_dir)
+    assert res["anchor_ts_ms"] == t_new
+    assert res["anchor_source"] == "disconnectError"
+    assert res["pre_disconnect_read_rtt"]["count"] == 1
+    assert res["probable_cause"] == "insufficient_data"

@@ -630,8 +630,12 @@ describe('MicrobitMore Connection Logic', () => {
         test('should call handleDisconnectError after BLETimeout', async () => {
             await microbit._onConnect();
 
-            // Fast-forward past BLETimeout (4500ms)
-            jest.advanceTimersByTime(4500);
+            // Tolerate transient browser-process XPC stalls (~12s) without disconnecting
+            jest.advanceTimersByTime(12000);
+            expect(mockBLEInstance.handleDisconnectError).not.toHaveBeenCalled();
+
+            // Fast-forward to BLETimeout (15000ms)
+            jest.advanceTimersByTime(3000);
 
             expect(mockBLEInstance.handleDisconnectError).toHaveBeenCalledWith(
                 'micro:bit extension stopped receiving data'
@@ -642,13 +646,13 @@ describe('MicrobitMore Connection Logic', () => {
             await microbit._onConnect();
 
             // Advance time but not past timeout
-            jest.advanceTimersByTime(4000);
+            jest.advanceTimersByTime(12000);
             
             // Reset timeout
             microbit.resetConnectionTimeout();
 
             // Advance time again
-            jest.advanceTimersByTime(4000);
+            jest.advanceTimersByTime(12000);
 
             // Should not be called because we reset the timeout
             expect(mockBLEInstance.handleDisconnectError).not.toHaveBeenCalled();
