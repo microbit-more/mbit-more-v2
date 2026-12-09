@@ -4,6 +4,7 @@
 
 import {
     DebugTraceStore,
+    getDebugConfig,
     isDebugEnabled,
     payloadToHexAndLen,
     resolveCharacteristicName,
@@ -302,5 +303,167 @@ describe('debug-transport telemetry wrapper', () => {
         expect(summary.route).toBe('ble');
         expect(summary.countsByOp.read).toBe(1);
         expect(summary.countsByCh.COMMAND).toBe(1);
+    });
+
+    test('getDebugConfig parses URL query parameters and window.__MBIT_MORE_DEBUG__ overrides', () => {
+        expect(getDebugConfig()).toEqual({
+            collectorUrl: null,
+            autoDownload: false,
+            snapshotDelayMs: 1000
+        });
+
+        window.history.pushState(
+            {},
+            '',
+            '/?mbitMoreDebug=1&mbitMoreCollector=http%3A%2F%2F127.0.0.1%3A8766%2Fbrowser-snapshot&mbitMoreAutoDownload=1&mbitMoreSnapshotDelayMs=250'
+        );
+        expect(getDebugConfig()).toEqual({
+            collectorUrl: 'http://127.0.0.1:8766/browser-snapshot',
+            autoDownload: true,
+            snapshotDelayMs: 250
+        });
+
+        window.__MBIT_MORE_DEBUG__ = {
+            enabled: true,
+            collectorUrl: 'http://127.0.0.1:9999/custom',
+            autoDownload: false,
+            snapshotDelayMs: 500
+        };
+        expect(getDebugConfig()).toEqual({
+            collectorUrl: 'http://127.0.0.1:9999/custom',
+            autoDownload: false,
+            snapshotDelayMs: 500
+        });
+    });
+
+    test('attaches gattserverdisconnected listener once per device across connectPeripheral calls', async () => {
+        const store = new DebugTraceStore({now: () => 50, route: 'ble'});
+        const listeners = {};
+        const device = {
+            addEventListener: jest.fn((evt, cb) => {
+                listeners[evt] = listeners[evt] || [];
+                listeners[evt].push(cb);
+            })
+        };
+        const raw = createMockTransport();
+        raw._device = device;
+        raw._server = {connected: false};
+
+        const wrapped = wrapTransport(raw, {
+            route: 'ble',
+            store,
+            exposeGlobal: false
+        });
+
+        await wrapped.connectPeripheral('dev-1');
+        await wrapped.connectPeripheral('dev-1');
+
+        expect(device.addEventListener).toHaveBeenCalledTimes(1);
+        expect(listeners.gattserverdisconnected).toHaveLength(1);
+
+        listeners.gattserverdisconnected[0]();
+
+        const entries = store.getEntries({op: 'gattDisconnected'});
+        expect(entries).toHaveLength(1);
+        expect(entries[0].error).toBe('gattserverdisconnected');
+        expect(entries[0].meta.serverConnected).toBe(false);
+        expect(store.getLastSnapshot().triggers).toEqual(['gattDisconnected']);
+    });
+
+    test('records document visibilitychange without leaking duplicate listeners across re-wraps', () => {
+        const store1 = new DebugTraceStore({now: () => 10, route: 'ble'});
+        const store2 = new DebugTraceStore({now: () => 20, route: 'ble'});
+
+        wrapTransport(createMockTransport(), {
+            route: 'ble',
+            store: store1,
+            exposeGlobal: false
+        });
+        wrapTransport(createMockTransport(), {
+            route: 'ble',
+            store: store2,
+            exposeGlobal: false
+        });
+
+        Object.defineProperty(document, 'visibilityState', {
+            configurable: true,
+            value: 'hidden'
+        });
+        document.dispatchEvent(new Event('visibilitychange'));
+
+        expect(store1.getEntries({op: 'visibility'})).toHaveLength(0);
+        const visEntries = store2.getEntries({op: 'visibility'});
+        expect(visEntries).toHaveLength(1);
+        expect(visEntries[0].meta).toEqual({state: 'hidden'});
+    });
+
+    test('coalesces disconnectError + gattDisconnected + settled read error into one delayed snapshot POST', async () => {
+        jest.useFakeTimers();
+        try {
+            let fakeNow = 1000;
+            const store = new DebugTraceStore({now: () => fakeNow, route: 'ble'});
+            const device = new EventTarget();
+            let rejectRead;
+            const raw = createMockTransport();
+            raw._device = device;
+            raw._server = {connected: true};
+            raw.read.mockImplementation(() => new Promise((_resolve, reject) => {
+                rejectRead = reject;
+            }));
+
+            const fetchMock = jest.fn(() => Promise.resolve({ok: true, status: 200}));
+            const wrapped = wrapTransport(raw, {
+                route: 'ble',
+                store,
+                now: () => fakeNow,
+                collectorUrl: 'http://127.0.0.1:8766/browser-snapshot',
+                snapshotDelayMs: 1000,
+                fetchImpl: fetchMock
+            });
+
+            const pendingRead = wrapped.read(SERVICE_UUID, MOTION_UUID, false).catch(err => err);
+
+            fakeNow += 4500;
+            wrapped.handleDisconnectError('micro:bit extension stopped receiving data');
+            expect(fetchMock).not.toHaveBeenCalled();
+
+            fakeNow += 300;
+            raw._server.connected = false;
+            rejectRead(new Error('GATT Server is disconnected'));
+            await pendingRead;
+            device.dispatchEvent(new Event('gattserverdisconnected'));
+
+            jest.advanceTimersByTime(1000);
+            await Promise.resolve();
+
+            expect(fetchMock).toHaveBeenCalledTimes(1);
+            const [url, reqInit] = fetchMock.mock.calls[0];
+            expect(url).toBe('http://127.0.0.1:8766/browser-snapshot');
+            expect(reqInit.method).toBe('POST');
+
+            const posted = JSON.parse(reqInit.body);
+            expect(posted.triggers).toEqual(['disconnectError', 'gattDisconnected']);
+            expect(posted.summary.countsByOp).toEqual({
+                read: 1,
+                disconnectError: 1,
+                gattDisconnected: 1
+            });
+            expect(posted.entries[0].rttMs).toBe(4800);
+            expect(posted.entries[0].error).toContain('GATT Server is disconnected');
+            expect(window.__MBIT_MORE_DEBUG__.getLastSnapshot().triggers).toEqual([
+                'disconnectError',
+                'gattDisconnected'
+            ]);
+
+            window.__MBIT_MORE_DEBUG__.setCollectorUrl('http://127.0.0.1:8766/override');
+            expect(window.__MBIT_MORE_DEBUG__.collectorUrl).toBe('http://127.0.0.1:8766/override');
+
+            const manualRes = await window.__MBIT_MORE_DEBUG__.sendSnapshot();
+            expect(manualRes).toEqual({ok: true, status: 200});
+            expect(fetchMock).toHaveBeenCalledTimes(2);
+            expect(fetchMock.mock.calls[1][0]).toBe('http://127.0.0.1:8766/override');
+        } finally {
+            jest.useRealTimers();
+        }
     });
 });

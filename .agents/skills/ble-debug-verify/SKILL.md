@@ -12,6 +12,8 @@ description: >-
 
 End-to-end runbook for verifying `mbit-more-v2` over real BLE radio (Mode 2):
 
+> For real micro:bit V2 + Chrome long-running disconnect observation (Phase A `mbit-ble-observe` / `mbit-ble-analyze`), see [ble-disconnect-observe](../ble-disconnect-observe/SKILL.md).
+
 `Chrome WebBLE (debug-transport.js)` ⇄ `macOS CoreBluetooth` ⇄ `Real BLE Radio` ⇄ `Spare micro:bit V2 (Zephyr hci_uart)` ⇄ `Python Bumble (mbit-blesim)`
 
 Detailed specifications live in:
