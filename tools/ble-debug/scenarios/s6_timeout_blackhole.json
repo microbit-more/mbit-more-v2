@@ -1,15 +1,15 @@
 {
   "name": "s6_timeout_blackhole",
-  "description": "S6: STATE_CH / MOTION_CHのReadをブラックホール化(6000ms無応答)し、ブラウザ側のBLETimeout(4500ms)切断シーケンスを検証",
+  "description": "S6: STATE_CH / MOTION_CHのReadをブラックホール化(17000ms無応答)し、ブラウザ側のBLETimeout(15000ms)切断シーケンスを検証",
   "seed": 42,
   "read": {
     "STATE": {
       "blackhole": true,
-      "blackhole_delay_ms": 6000.0
+      "blackhole_delay_ms": 17000.0
     },
     "MOTION": {
       "blackhole": true,
-      "blackhole_delay_ms": 6000.0
+      "blackhole_delay_ms": 17000.0
     }
   }
 }

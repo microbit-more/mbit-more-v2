@@ -204,10 +204,13 @@ const MbitMoreAudioCommand =
 };
 
 /**
- * A time interval to wait (in milliseconds) before reporting to the BLE socket
- * that data has stopped coming from the peripheral.
+ * Failsafe timeout (in milliseconds) when no peripheral data arrives and the OS
+ * has not fired `gattserverdisconnected`. Link loss is normally reported
+ * earlier by CoreBluetooth/WebBLE supervision timeout (~4s); 15000ms absorbs
+ * transient browser-process CoreBluetooth XPC stalls (~12s under heavy tab
+ * load) without spuriously tearing down an active BLE connection.
  */
-const BLETimeout = 4500;
+const BLETimeout = 15000;
 
 /**
  * A string to report to the BLE socket when the micro:bit has stopped receiving data.
