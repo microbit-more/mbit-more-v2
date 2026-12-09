@@ -11,6 +11,11 @@ const CHAR_NAMES = {
 };
 
 const DEFAULT_MAX_ENTRIES = 2000;
+const DEFAULT_SNAPSHOT_DELAY_MS = 1000;
+
+const attachedDevices = new WeakSet();
+let activeVisibilityListener = null;
+let activeVisibilityDoc = null;
 
 const round2 = value => Math.round(value * 100) / 100;
 
@@ -19,6 +24,21 @@ const defaultNow = () => {
         return performance.now();
     }
     return Date.now();
+};
+
+const getVisibilityState = () => (
+    typeof document !== 'undefined' && document.visibilityState ? document.visibilityState : null
+);
+
+const getSearchParams = () => {
+    if (typeof window === 'undefined' || !window.location || !window.location.search) {
+        return null;
+    }
+    try {
+        return new URLSearchParams(window.location.search);
+    } catch (err) {
+        return null;
+    }
 };
 
 /**
@@ -30,6 +50,55 @@ export const resolveCharacteristicName = uuid => {
     if (!uuid) return null;
     const normalized = String(uuid).toLowerCase();
     return CHAR_NAMES[normalized] || normalized;
+};
+
+/**
+ * Read debug telemetry configuration from window.__MBIT_MORE_DEBUG__ and URL query params.
+ * @returns {{collectorUrl: ?string, autoDownload: boolean, snapshotDelayMs: number}} resolved config.
+ */
+export const getDebugConfig = () => {
+    const dbg = typeof window !== 'undefined' ? window.__MBIT_MORE_DEBUG__ : null;
+    const dbgObj = (typeof dbg === 'object' && dbg !== null) ? dbg : {};
+    const params = getSearchParams();
+
+    let collectorUrl = null;
+    if (typeof dbgObj.collectorUrl === 'string' && dbgObj.collectorUrl.length > 0) {
+        collectorUrl = dbgObj.collectorUrl;
+    } else if (params) {
+        const queryCollector = params.get('mbitMoreCollector');
+        if (queryCollector && queryCollector.length > 0) {
+            collectorUrl = queryCollector;
+        }
+    }
+
+    let autoDownload = false;
+    if (typeof dbgObj.autoDownload === 'boolean') {
+        autoDownload = dbgObj.autoDownload;
+    } else if (params) {
+        const queryAutoDownload = params.get('mbitMoreAutoDownload');
+        autoDownload = queryAutoDownload === '1' || queryAutoDownload === 'true';
+    }
+
+    let snapshotDelayMs = DEFAULT_SNAPSHOT_DELAY_MS;
+    if (typeof dbgObj.snapshotDelayMs === 'number' &&
+        Number.isFinite(dbgObj.snapshotDelayMs) &&
+        dbgObj.snapshotDelayMs >= 0) {
+        snapshotDelayMs = dbgObj.snapshotDelayMs;
+    } else if (params) {
+        const rawDelay = params.get('mbitMoreSnapshotDelayMs');
+        if (rawDelay !== null && rawDelay !== '') {
+            const parsedDelay = Number(rawDelay);
+            if (Number.isFinite(parsedDelay) && parsedDelay >= 0) {
+                snapshotDelayMs = parsedDelay;
+            }
+        }
+    }
+
+    return {
+        collectorUrl,
+        autoDownload,
+        snapshotDelayMs
+    };
 };
 
 /**
@@ -47,14 +116,10 @@ export const isDebugEnabled = () => {
     if (typeof dbg === 'object' && dbg !== null) {
         return dbg.enabled !== false;
     }
-    if (window.location && window.location.search) {
-        try {
-            const params = new URLSearchParams(window.location.search);
-            const value = params.get('mbitMoreDebug');
-            return value === '1' || value === 'true';
-        } catch (err) {
-            return false;
-        }
+    const params = getSearchParams();
+    if (params) {
+        const value = params.get('mbitMoreDebug');
+        return value === '1' || value === 'true';
     }
     return false;
 };
@@ -175,6 +240,7 @@ export class DebugTraceStore {
         this._droppedEntries = 0;
         this._seq = 0;
         this._maxInFlight = 0;
+        this._lastSnapshot = null;
     }
 
     /**
@@ -205,7 +271,8 @@ export class DebugTraceStore {
             bleBusyAtStart: data.bleBusyAtStart === undefined ? null : data.bleBusyAtStart,
             inFlightCount,
             contention: inFlightCount > 1,
-            error: data.error === undefined ? null : data.error
+            error: data.error === undefined ? null : data.error,
+            meta: data.meta === undefined ? null : data.meta
         };
         this._entries.push(entry);
         if (this._entries.length > this.maxEntries) {
@@ -360,6 +427,43 @@ export class DebugTraceStore {
     }
 
     /**
+     * Build a structured trace snapshot payload including browser environment context.
+     * @param {object} [extra] - optional trigger metadata.
+     * @returns {object} snapshot payload.
+     */
+    buildSnapshot (extra = {}) {
+        return {
+            exportedAt: new Date().toISOString(),
+            wallTs: Date.now(),
+            ts: round2(this._now()),
+            userAgent: (typeof navigator !== 'undefined' && navigator.userAgent) || null,
+            pageUrl: (typeof window !== 'undefined' && window.location && window.location.href) || null,
+            visibilityState: getVisibilityState(),
+            trigger: extra.trigger || null,
+            triggers: Array.isArray(extra.triggers) ? extra.triggers.slice() : [],
+            meta: extra.meta || null,
+            summary: this.getSummary(),
+            entries: this.getEntries()
+        };
+    }
+
+    /**
+     * Store the most recent captured snapshot.
+     * @param {object} snapshot - snapshot payload.
+     */
+    setLastSnapshot (snapshot) {
+        this._lastSnapshot = snapshot || null;
+    }
+
+    /**
+     * Return the most recent captured snapshot, if any.
+     * @returns {?object} snapshot payload or null.
+     */
+    getLastSnapshot () {
+        return this._lastSnapshot;
+    }
+
+    /**
      * Clear all stored trace entries and counters.
      */
     clear () {
@@ -367,6 +471,7 @@ export class DebugTraceStore {
         this._droppedEntries = 0;
         this._seq = 0;
         this._maxInFlight = 0;
+        this._lastSnapshot = null;
     }
 }
 
@@ -388,19 +493,66 @@ const resolveSharedStore = options => {
     });
 };
 
-const exposeGlobalApi = store => {
+const resolveRuntimeConfig = options => {
+    const base = getDebugConfig();
+    if (typeof options.collectorUrl === 'string' && options.collectorUrl.length > 0) {
+        base.collectorUrl = options.collectorUrl;
+    }
+    if (typeof options.autoDownload === 'boolean') {
+        base.autoDownload = options.autoDownload;
+    }
+    if (typeof options.snapshotDelayMs === 'number' &&
+        Number.isFinite(options.snapshotDelayMs) &&
+        options.snapshotDelayMs >= 0) {
+        base.snapshotDelayMs = options.snapshotDelayMs;
+    }
+    return base;
+};
+
+const exposeGlobalApi = (store, config, sendSnapshotFn) => {
     if (typeof window === 'undefined') {
         return;
     }
-    window.__MBIT_MORE_DEBUG__ = {
+    const api = {
         enabled: true,
         version: 1,
         _store: store,
         getSummary: () => store.getSummary(),
         getEntries: filter => store.getEntries(filter),
         exportTrace: exportOptions => store.exportTrace(exportOptions),
-        clear: () => store.clear()
+        clear: () => store.clear(),
+        getLastSnapshot: () => store.getLastSnapshot(),
+        setCollectorUrl: url => {
+            config.collectorUrl = url || null;
+        },
+        sendSnapshot: (url, trigger = 'manual') => sendSnapshotFn(url, trigger)
     };
+    Object.defineProperties(api, {
+        collectorUrl: {
+            enumerable: true,
+            get: () => config.collectorUrl,
+            set: val => {
+                config.collectorUrl = val || null;
+            }
+        },
+        autoDownload: {
+            enumerable: true,
+            get: () => config.autoDownload,
+            set: val => {
+                config.autoDownload = Boolean(val);
+            }
+        },
+        snapshotDelayMs: {
+            enumerable: true,
+            get: () => config.snapshotDelayMs,
+            set: val => {
+                if (typeof val === 'number' && Number.isFinite(val) && val >= 0) {
+                    config.snapshotDelayMs = val;
+                }
+            }
+        }
+    });
+    window.__MBIT_MORE_DEBUG__ = api;
 };
 
 /**
@@ -413,26 +565,169 @@ const exposeGlobalApi = store => {
  * @param {number} [options.maxEntries] - ring-buffer capacity if creating store.
  * @param {function(): number} [options.now] - high-res clock override for tests.
  * @param {boolean} [options.exposeGlobal=true] - whether to attach Console API to window.
+ * @param {?string} [options.collectorUrl] - optional HTTP endpoint for auto-snapshots.
+ * @param {boolean} [options.autoDownload] - whether to trigger JSON download on disconnect.
+ * @param {number} [options.snapshotDelayMs] - delay before sending disconnect snapshot.
+ * @param {function} [options.fetchImpl] - optional fetch implementation override for tests.
  * @returns {object} wrapped transport delegating all 7 BLE/Serial methods.
  */
 export const wrapTransport = (transport, options = {}) => {
     if (!transport) {
         return transport;
     }
+    const config = resolveRuntimeConfig(options);
     const store = resolveSharedStore(options);
-    if (options.exposeGlobal !== false) {
-        exposeGlobalApi(store);
-    }
 
     const now = typeof options.now === 'function' ? options.now : store._now;
     const getBleBusy = typeof options.getBleBusy === 'function' ? options.getBleBusy : null;
     const route = options.route || null;
+    const fetchFn = typeof options.fetchImpl === 'function'
+        ? options.fetchImpl
+        : (typeof window !== 'undefined' && typeof window.fetch === 'function'
+            ? window.fetch.bind(window)
+            : (typeof fetch === 'function' ? fetch : null));
     let inFlightCount = 0;
+    let snapshotTimer = null;
+    let pendingTriggers = [];
 
     const currentBleBusy = () => (getBleBusy ? Boolean(getBleBusy()) : null);
+    const getServerConnected = () => Boolean(transport && transport._server && transport._server.connected);
+
+    const postSnapshot = (targetUrl, snapshot) => {
+        if (!targetUrl || !fetchFn) {
+            return Promise.resolve({ok: false, error: 'collector unavailable'});
+        }
+        return fetchFn(targetUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(snapshot)
+        }).then(
+            res => ({ok: Boolean(res && res.ok), status: res ? res.status : null}),
+            err => ({ok: false, error: formatError(err)})
+        );
+    };
+
+    const sendSnapshotNow = (url, trigger = 'manual') => {
+        const targetUrl = url || config.collectorUrl;
+        const snapshot = store.buildSnapshot({
+            trigger,
+            triggers: [trigger],
+            meta: {
+                serverConnected: getServerConnected(),
+                inFlightCount
+            }
+        });
+        store.setLastSnapshot(snapshot);
+        if (!targetUrl) {
+            return Promise.resolve({ok: false, error: 'collectorUrl is not set'});
+        }
+        return postSnapshot(targetUrl, snapshot);
+    };
+
+    if (options.exposeGlobal !== false) {
+        exposeGlobalApi(store, config, sendSnapshotNow);
+    }
+
+    const triggerDisconnectSnapshot = trigger => {
+        if (pendingTriggers.indexOf(trigger) === -1) {
+            pendingTriggers.push(trigger);
+        }
+        const immediate = store.buildSnapshot({
+            trigger: pendingTriggers[0],
+            triggers: pendingTriggers,
+            meta: {
+                serverConnected: getServerConnected(),
+                inFlightCount
+            }
+        });
+        store.setLastSnapshot(immediate);
+
+        if (!config.collectorUrl && config.autoDownload !== true) {
+            return;
+        }
+        if (snapshotTimer !== null) {
+            return;
+        }
+        const delayMs = config.snapshotDelayMs;
+        snapshotTimer = setTimeout(() => {
+            snapshotTimer = null;
+            const triggers = pendingTriggers.slice();
+            pendingTriggers = [];
+            const snap = store.buildSnapshot({
+                trigger: triggers[0] || trigger,
+                triggers,
+                meta: {
+                    serverConnected: getServerConnected(),
+                    inFlightCount
+                }
+            });
+            store.setLastSnapshot(snap);
+            if (config.collectorUrl) {
+                postSnapshot(config.collectorUrl, snap).catch(() => null);
+            }
+            if (config.autoDownload === true) {
+                store.exportTrace({download: true});
+            }
+        }, delayMs);
+    };
+
+    const attachDeviceDisconnectListener = () => {
+        const device = transport && transport._device;
+        if (device && typeof device.addEventListener === 'function' && !attachedDevices.has(device)) {
+            attachedDevices.add(device);
+            device.addEventListener('gattserverdisconnected', () => {
+                store.record({
+                    route,
+                    op: 'gattDisconnected',
+                    ch: null,
+                    rttMs: null,
+                    payloadHex: null,
+                    payloadLen: null,
+                    bleBusyAtStart: currentBleBusy(),
+                    inFlightCount,
+                    error: 'gattserverdisconnected',
+                    meta: {
+                        serverConnected: getServerConnected(),
+                        visibilityState: getVisibilityState()
+                    }
+                });
+                triggerDisconnectSnapshot('gattDisconnected');
+            });
+        }
+    };
+
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        if (activeVisibilityListener && activeVisibilityDoc &&
+            typeof activeVisibilityDoc.removeEventListener === 'function') {
+            activeVisibilityDoc.removeEventListener('visibilitychange', activeVisibilityListener);
+        }
+        activeVisibilityListener = () => {
+            store.record({
+                route,
+                op: 'visibility',
+                ch: null,
+                rttMs: null,
+                payloadHex: null,
+                payloadLen: null,
+                bleBusyAtStart: currentBleBusy(),
+                inFlightCount,
+                error: null,
+                meta: {
+                    state: getVisibilityState()
+                }
+            });
+        };
+        activeVisibilityDoc = document;
+        document.addEventListener('visibilitychange', activeVisibilityListener);
+    }
+
+    attachDeviceDisconnectListener();
 
     return {
         connectPeripheral (id) {
+            attachDeviceDisconnectListener();
             const startTs = now();
             const entry = store.record({
                 ts: startTs,
@@ -458,6 +753,7 @@ export const wrapTransport = (transport, options = {}) => {
                 return result.then(
                     value => {
                         entry.rttMs = round2(now() - startTs);
+                        attachDeviceDisconnectListener();
                         return value;
                     },
                     err => {
@@ -468,6 +764,7 @@ export const wrapTransport = (transport, options = {}) => {
                 );
             }
             entry.rttMs = round2(now() - startTs);
+            attachDeviceDisconnectListener();
             return result;
         },
 
@@ -681,8 +978,13 @@ export const wrapTransport = (transport, options = {}) => {
                 payloadLen: null,
                 bleBusyAtStart: currentBleBusy(),
                 inFlightCount,
-                error: formatError(error)
+                error: formatError(error),
+                meta: {
+                    serverConnected: getServerConnected(),
+                    visibilityState: getVisibilityState()
+                }
             });
+            triggerDisconnectSnapshot('disconnectError');
             return transport.handleDisconnectError(error);
         }
     };

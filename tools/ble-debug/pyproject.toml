@@ -22,6 +22,9 @@ dev = [
 
 [project.scripts]
 mbit-blesim = "mbit_blesim.cli:main"
+mbit-ble-observe = "mbit_blesim.observer:main"
+mbit-ble-analyze = "mbit_blesim.analyzer:main"
+mbit-ble-verify-phase-a = "mbit_blesim.verify_phase_a:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["mbit_blesim"]
